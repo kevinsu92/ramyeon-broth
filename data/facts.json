@@ -1,0 +1,37 @@
+{
+ "facts": [
+  {
+   "id": "same-salt",
+   "line": "신라면건면은 신라면보다 150kcal 가볍지만 나트륨은 똑같이 1,790mg이에요.",
+   "decision": "건면을 골랐더라도 국물은 두고 가세요.",
+   "products": [
+    "shin",
+    "shin-gunmyun"
+   ],
+   "basis": "식약처 DB의 한 개 값"
+  },
+  {
+   "id": "dry-broth",
+   "line": "신라면건면의 나트륨은 열에 여덟이 국물에 있어요. 국물에 1,450mg, 면에 317mg이 들어 있어요.",
+   "decision": "국물을 3분의 2 두고 가면 나트륨이 컵누들 매콤한맛을 국물까지 비웠을 때보다 적어요.",
+   "products": [
+    "shin-gunmyun",
+    "cupnoodle-hot"
+   ],
+   "basis": "한국소비자원 2019년 시험, 컵누들은 식약처 DB 890mg",
+   "leaveShare": 0.605
+  },
+  {
+   "id": "beat-buldak",
+   "line": "국물까지 다 마신 신라면은 불닭볶음면보다 나트륨이 많아요. 신라면이 1,785mg, 불닭볶음면이 1,302mg이에요.",
+   "decision": "신라면 국물을 열에 여섯 두고 가면 두 라면의 순서가 뒤집혀요.",
+   "products": [
+    "shin",
+    "buldak"
+   ],
+   "basis": "한국소비자원 2026년 시험. 국물 몫을 68%로 보면 40%, 49%로 보면 55%를 두고 갈 때부터 뒤집혀요.",
+   "leaveShare": 0.398,
+   "leaveShareLow": 0.552
+  }
+ ]
+}

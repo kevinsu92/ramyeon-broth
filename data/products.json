@@ -1,0 +1,1251 @@
+{
+  "checkedOn": "2026-12-30",
+  "dailySodiumMg": 2000,
+  "note": "kcal 과 sodiumMg 은 식약처 100g당 값에 한 개 무게를 곱해 5kcal, 10mg 단위로 맞춘 값",
+  "items": [
+    {
+      "id": "shin",
+      "name": "신라면",
+      "maker": "(주)농심",
+      "kcal": 500,
+      "sodiumMg": 1790,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^(농심 )?신라면$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-1086",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-1086&foodCd=P108-003000400-1086&searchDetailMode=",
+        "per100g": {
+          "kcal": 417.0,
+          "sodiumMg": 1492.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2026-09-07",
+        "asOf": "2026-10-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 508,
+        "sodiumMg": 1785,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "shin-red",
+      "name": "신라면 더레드",
+      "maker": "(주)농심",
+      "kcal": 535,
+      "sodiumMg": 1790,
+      "grams": 125.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^신라면 ?더 ?레드$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0971",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0971&foodCd=P108-003000400-0971&searchDetailMode=",
+        "per100g": {
+          "kcal": 428.0,
+          "sodiumMg": 1432.0
+        },
+        "packGrams": 125.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 528,
+        "sodiumMg": 2080,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "yeul",
+      "name": "열라면",
+      "maker": "오뚜기라면(주)",
+      "kcal": 515,
+      "sodiumMg": 1830,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^(오뚜기 )?열라면$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0982",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0982&foodCd=P108-003000400-0982&searchDetailMode=",
+        "per100g": {
+          "kcal": 429.0,
+          "sodiumMg": 1525.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 503,
+        "sodiumMg": 1818,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "jin-hot",
+      "name": "진라면 매운맛",
+      "maker": "오뚜기라면(주)",
+      "kcal": 500,
+      "sodiumMg": 1860,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^진라면 ?매운맛$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0242",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0242&foodCd=P108-003000400-0242&searchDetailMode=",
+        "per100g": {
+          "kcal": 417.0,
+          "sodiumMg": 1550.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2019-06-30",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 507,
+        "sodiumMg": 1867,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "teumsae",
+      "name": "틈새라면 빨계떡",
+      "maker": "(주)팔도",
+      "kcal": 500,
+      "sodiumMg": 1690,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^팔도 틈새라면 빨계떡$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0313",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0313&foodCd=P108-003000400-0313&searchDetailMode=",
+        "per100g": {
+          "kcal": 417.0,
+          "sodiumMg": 1408.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2026-07-01",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 494,
+        "sodiumMg": 1779,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "samyang-hot",
+      "name": "삼양라면 매운맛",
+      "maker": "삼양식품(주)원주공장",
+      "kcal": 515,
+      "sodiumMg": 1760,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "삼양라면 매운맛$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-1067",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-1067&foodCd=P108-003000400-1067&searchDetailMode=",
+        "per100g": {
+          "kcal": 429.0,
+          "sodiumMg": 1467.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2025-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 506,
+        "sodiumMg": 1611,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "mayeul",
+      "name": "마열라면",
+      "maker": "오뚜기라면(주)",
+      "kcal": 510,
+      "sodiumMg": 1750,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^마열라면$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0962",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0962&foodCd=P108-003000400-0962&searchDetailMode=",
+        "per100g": {
+          "kcal": 425.0,
+          "sodiumMg": 1458.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "shin-gold",
+      "name": "신라면 골드",
+      "maker": "(주)농심",
+      "kcal": 540,
+      "sodiumMg": 1790,
+      "grams": 125.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^신라면 골드$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0892",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0892&foodCd=P108-003000400-0892&searchDetailMode=",
+        "per100g": {
+          "kcal": 432.0,
+          "sodiumMg": 1432.0
+        },
+        "packGrams": 125.0,
+        "packs": 1,
+        "createdOn": "2025-12-23",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "maptaeng",
+      "name": "맵탱 마늘조개라면",
+      "maker": "삼양식품(주)원주공장/삼양식품(주)익산공장",
+      "kcal": 465,
+      "sodiumMg": 1800,
+      "grams": 110.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "^맵탱 마늘조개",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-1065",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-1065&foodCd=P108-003000400-1065&searchDetailMode=",
+        "per100g": {
+          "kcal": 423.0,
+          "sodiumMg": 1636.0
+        },
+        "packGrams": 110.0,
+        "packs": 1,
+        "createdOn": "2025-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "buldak",
+      "name": "불닭볶음면",
+      "maker": "삼양식품(주)",
+      "kcal": 530,
+      "sodiumMg": 1280,
+      "grams": 140.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "^불닭볶음면$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-1101",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-1101&foodCd=P108-003000400-1101&searchDetailMode=",
+        "per100g": {
+          "kcal": 379.0,
+          "sodiumMg": 914.0
+        },
+        "packGrams": 140.0,
+        "packs": 1,
+        "createdOn": "2026-09-29",
+        "asOf": "2026-11-24",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 557,
+        "sodiumMg": 1302,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "buldak-carbo",
+      "name": "까르보불닭볶음면",
+      "maker": "삼양식품(주)",
+      "kcal": 530,
+      "sodiumMg": 1220,
+      "grams": 130.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "^까르보불닭$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-1099",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-1099&foodCd=P108-003000400-1099&searchDetailMode=",
+        "per100g": {
+          "kcal": 408.0,
+          "sodiumMg": 938.0
+        },
+        "packGrams": 130.0,
+        "packs": 1,
+        "createdOn": "2026-09-29",
+        "asOf": "2026-11-24",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 537,
+        "sodiumMg": 1329,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "buldak-rose",
+      "name": "로제불닭볶음면",
+      "maker": "삼양식품(주)원주공장",
+      "kcal": 555,
+      "sodiumMg": 1230,
+      "grams": 140.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "^로제 불닭$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-009000400-0013",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-009000400-0013&foodCd=P108-009000400-0013&searchDetailMode=",
+        "per100g": {
+          "kcal": 396.0,
+          "sodiumMg": 879.0
+        },
+        "packGrams": 140.0,
+        "packs": 1,
+        "createdOn": "2026-05-07",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "shin-toomba",
+      "name": "신라면 툼바",
+      "maker": "(주)농심",
+      "kcal": 590,
+      "sodiumMg": 1390,
+      "grams": 137.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "^신라면 툼바$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0978",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0978&foodCd=P108-003000400-0978&searchDetailMode=",
+        "per100g": {
+          "kcal": 431.0,
+          "sodiumMg": 1015.0
+        },
+        "packGrams": 137.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 591,
+        "sodiumMg": 1349,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "shin-stir",
+      "name": "신라면 볶음면",
+      "maker": "(주)농심",
+      "kcal": 600,
+      "sodiumMg": 1390,
+      "grams": 131.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "^신라면 볶음면$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-009000400-0028",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-009000400-0028&foodCd=P108-009000400-0028&searchDetailMode=",
+        "per100g": {
+          "kcal": 458.0,
+          "sodiumMg": 1061.0
+        },
+        "packGrams": 524.0,
+        "packs": 4,
+        "createdOn": "2022-12-29",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": 608,
+        "sodiumMg": 1251,
+        "by": "한국소비자원",
+        "publishedOn": "2026-11-10",
+        "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+      }
+    },
+    {
+      "id": "shin-gunmyun",
+      "name": "신라면건면",
+      "maker": "(주)농심",
+      "kcal": 350,
+      "sodiumMg": 1790,
+      "grams": 97.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "^농심 신라면 ?건면$",
+      "brothShare": {
+        "value": 0.82,
+        "basis": "measured-product"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0160",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0160&foodCd=P108-003000300-0160&searchDetailMode=",
+        "per100g": {
+          "kcal": 361.0,
+          "sodiumMg": 1845.0
+        },
+        "packGrams": 97.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      },
+      "tested": {
+        "kcal": null,
+        "sodiumMg": 1767,
+        "brothMg": 1450,
+        "noodleMg": 317,
+        "by": "한국소비자원",
+        "publishedOn": "2020-05, 시험 발표 2019-12-23",
+        "url": "https://www.kca.go.kr/webzine/board/view?menuId=MENU00307&linkId=176&div=kca_2005"
+      }
+    },
+    {
+      "id": "saeng-hot",
+      "name": "생면식감 매운맛",
+      "maker": "(주)피피이씨",
+      "kcal": 340,
+      "sodiumMg": 1610,
+      "grams": 96.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "생면식감 매운맛$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0014",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0014&foodCd=P108-003000300-0014&searchDetailMode=",
+        "per100g": {
+          "kcal": 354.0,
+          "sodiumMg": 1677.0
+        },
+        "packGrams": 384.0,
+        "packs": 4,
+        "createdOn": "2019-06-30",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "saeng-mild",
+      "name": "생면식감 순한맛",
+      "maker": "(주)피피이씨",
+      "kcal": 345,
+      "sodiumMg": 1760,
+      "grams": 96.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "생면식감 순한맛$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0015",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0015&foodCd=P108-003000300-0015&searchDetailMode=",
+        "per100g": {
+          "kcal": 361.0,
+          "sodiumMg": 1835.0
+        },
+        "packGrams": 384.0,
+        "packs": 4,
+        "createdOn": "2019-06-30",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "yachae",
+      "name": "야채라면",
+      "maker": "(주)농심",
+      "kcal": 350,
+      "sodiumMg": 1640,
+      "grams": 100.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "야채라면$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0161",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0161&foodCd=P108-003000300-0161&searchDetailMode=",
+        "per100g": {
+          "kcal": 350.0,
+          "sodiumMg": 1640.0
+        },
+        "packGrams": 100.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "cupnoodle-hot",
+      "name": "컵누들 매콤한맛",
+      "maker": "오뚜기에스에프(주)",
+      "kcal": 120,
+      "sodiumMg": 890,
+      "grams": 37.8,
+      "soup": true,
+      "noodle": "건면",
+      "match": "컵누들 ?매콤한맛$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-001000300-0747",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-001000300-0747&foodCd=P108-001000300-0747&searchDetailMode=",
+        "per100g": {
+          "kcal": 317.0,
+          "sodiumMg": 2354.0
+        },
+        "packGrams": 37.8,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "cupnoodle-yeul",
+      "name": "컵누들 열라면",
+      "maker": "오뚜기에스에프(주)",
+      "kcal": 120,
+      "sodiumMg": 890,
+      "grams": 35.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "컵누들 열라면$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-001000300-0682",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-001000300-0682&foodCd=P108-001000300-0682&searchDetailMode=",
+        "per100g": {
+          "kcal": 343.0,
+          "sodiumMg": 2543.0
+        },
+        "packGrams": 35.0,
+        "packs": 1,
+        "createdOn": "2025-11-12",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "noodlefit-udon",
+      "name": "누들핏 튀김우동맛",
+      "maker": "농업회사법인주식회사 두리두리",
+      "kcal": 130,
+      "sodiumMg": 1080,
+      "grams": 35.5,
+      "soup": true,
+      "noodle": "건면",
+      "match": "누들핏 ?튀김우동맛$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-002000300-0040",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-002000300-0040&foodCd=P108-002000300-0040&searchDetailMode=",
+        "per100g": {
+          "kcal": 366.0,
+          "sodiumMg": 3042.0
+        },
+        "packGrams": 35.5,
+        "packs": 1,
+        "createdOn": "2025-01-10",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "noodlefit-yukgaejang",
+      "name": "누들핏 육개장사발면맛",
+      "maker": "농업회사법인주식회사 두리두리",
+      "kcal": 125,
+      "sodiumMg": 1000,
+      "grams": 35.5,
+      "soup": true,
+      "noodle": "건면",
+      "match": "누들핏 육개장사발면맛$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-002000300-0024",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-002000300-0024&foodCd=P108-002000300-0024&searchDetailMode=",
+        "per100g": {
+          "kcal": 352.0,
+          "sodiumMg": 2817.0
+        },
+        "packGrams": 35.5,
+        "packs": 1,
+        "createdOn": "2024-02-14",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "noodlefit-saeu",
+      "name": "누들핏 새우탕맛",
+      "maker": "농업회사법인주식회사 두리두리",
+      "kcal": 130,
+      "sodiumMg": 1040,
+      "grams": 36.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "누들핏 새우탕맛$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-002000300-0056",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-002000300-0056&foodCd=P108-002000300-0056&searchDetailMode=",
+        "per100g": {
+          "kcal": 361.0,
+          "sodiumMg": 2889.0
+        },
+        "packGrams": 36.0,
+        "packs": 1,
+        "createdOn": "2025-10-27",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "gonnudle-bibim",
+      "name": "가뿐한끼 곤누들 비빔국수",
+      "maker": "오뚜기라면(주)",
+      "kcal": 100,
+      "sodiumMg": 880,
+      "grams": 192.0,
+      "soup": false,
+      "noodle": "숙면",
+      "match": "곤누들 비빔국수$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-002000200-0028",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-002000200-0028&foodCd=P108-002000200-0028&searchDetailMode=",
+        "per100g": {
+          "kcal": 51.0,
+          "sodiumMg": 458.0
+        },
+        "packGrams": 192.0,
+        "packs": 1,
+        "createdOn": "2023-12-22",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "myeolchi",
+      "name": "멸치칼국수",
+      "maker": "(주)농심",
+      "kcal": 360,
+      "sodiumMg": 1790,
+      "grams": 98.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "^농심 멸치 ?칼국수$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-013000300-0061",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-013000300-0061&foodCd=P108-013000300-0061&searchDetailMode=",
+        "per100g": {
+          "kcal": 367.0,
+          "sodiumMg": 1827.0
+        },
+        "packGrams": 98.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "saeutang-dry",
+      "name": "건면 새우탕",
+      "maker": "(주)농심",
+      "kcal": 360,
+      "sodiumMg": 1770,
+      "grams": 103.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "^농심 건면 ?새우탕$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0013",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0013&foodCd=P108-003000300-0013&searchDetailMode=",
+        "per100g": {
+          "kcal": 350.0,
+          "sodiumMg": 1718.0
+        },
+        "packGrams": 103.0,
+        "packs": 1,
+        "createdOn": "2019-06-30",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "hururuk",
+      "name": "후루룩칼국수",
+      "maker": "(주)농심",
+      "kcal": 335,
+      "sodiumMg": 1540,
+      "grams": 97.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "후루룩 ?칼국수$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-013000300-0020",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-013000300-0020&foodCd=P108-013000300-0020&searchDetailMode=",
+        "per100g": {
+          "kcal": 345.0,
+          "sodiumMg": 1588.0
+        },
+        "packGrams": 388.0,
+        "packs": 4,
+        "createdOn": "2019-06-30",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "baekjjamppong",
+      "name": "사천백짬뽕",
+      "maker": "(주)농심",
+      "kcal": 345,
+      "sodiumMg": 1720,
+      "grams": 94.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "사천 ?백짬뽕$",
+      "brothShare": {
+        "value": 0.72,
+        "basis": "avg-dry12"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0158",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0158&foodCd=P108-003000300-0158&searchDetailMode=",
+        "per100g": {
+          "kcal": 367.0,
+          "sodiumMg": 1830.0
+        },
+        "packGrams": 94.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "mapssodi",
+      "name": "라면의 맵쏘디",
+      "maker": "오뚜기라면(주)",
+      "kcal": 530,
+      "sodiumMg": 1890,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "맵쏘디$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0556",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0556&foodCd=P108-003000400-0556&searchDetailMode=",
+        "per100g": {
+          "kcal": 442.0,
+          "sodiumMg": 1575.0
+        },
+        "packGrams": 120.0,
+        "packs": 1,
+        "createdOn": "2025-04-25",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "angry-rta",
+      "name": "앵그리 너구리",
+      "maker": "(주)농심",
+      "kcal": 500,
+      "sodiumMg": 1690,
+      "grams": 121.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "앵그리 ?(너구리|RtA)$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0360",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0360&foodCd=P108-003000400-0360&searchDetailMode=",
+        "per100g": {
+          "kcal": 413.0,
+          "sodiumMg": 1397.0
+        },
+        "packGrams": 121.0,
+        "packs": 1,
+        "createdOn": "2023-12-22",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "teumsae-extreme",
+      "name": "틈새라면 극한체험",
+      "maker": "(주)팔도",
+      "kcal": 515,
+      "sodiumMg": 1790,
+      "grams": 120.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "틈새라면 극한체험$",
+      "brothShare": {
+        "value": 0.68,
+        "basis": "fried1"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0294",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0294&foodCd=P108-003000400-0294&searchDetailMode=",
+        "per100g": {
+          "kcal": 429.0,
+          "sodiumMg": 1492.0
+        },
+        "packGrams": 480.0,
+        "packs": 4,
+        "createdOn": "2022-12-29",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "kingttukkeong",
+      "name": "킹뚜껑",
+      "maker": "(주)팔도",
+      "kcal": 490,
+      "sodiumMg": 1790,
+      "grams": 110.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "킹뚜껑$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0286",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0286&foodCd=P108-003000400-0286&searchDetailMode=",
+        "per100g": {
+          "kcal": 445.0,
+          "sodiumMg": 1627.0
+        },
+        "packGrams": 110.0,
+        "packs": 1,
+        "createdOn": "2022-12-29",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "shin-red-bowl",
+      "name": "신라면 더레드 큰사발",
+      "maker": "(주)농심",
+      "kcal": 520,
+      "sodiumMg": 1680,
+      "grams": 117.0,
+      "soup": true,
+      "noodle": "유탕면",
+      "match": "신라면 ?더 ?레드 ?큰사발",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000400-0972",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000400-0972&foodCd=P108-003000400-0972&searchDetailMode=",
+        "per100g": {
+          "kcal": 444.0,
+          "sodiumMg": 1436.0
+        },
+        "packGrams": 117.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "shin-gunmyun-bowl",
+      "name": "신라면건면 사발",
+      "maker": "(주)농심",
+      "kcal": 285,
+      "sodiumMg": 1630,
+      "grams": 77.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "신라면 ?건면 ?사발",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-001000300-0738",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-001000300-0738&foodCd=P108-001000300-0738&searchDetailMode=",
+        "per100g": {
+          "kcal": 370.0,
+          "sodiumMg": 2117.0
+        },
+        "packGrams": 77.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "myeolchi-bowl",
+      "name": "멸치칼국수 사발",
+      "maker": "(주)농심",
+      "kcal": 280,
+      "sodiumMg": 1390,
+      "grams": 75.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "멸치 ?칼국수 ?(컵라면|사발)$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0156",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0156&foodCd=P108-003000300-0156&searchDetailMode=",
+        "per100g": {
+          "kcal": 373.0,
+          "sodiumMg": 1853.0
+        },
+        "packGrams": 75.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "cupnoodle-udon",
+      "name": "컵누들 우동맛",
+      "maker": "오뚜기에스에프(주)",
+      "kcal": 120,
+      "sodiumMg": 890,
+      "grams": 38.1,
+      "soup": true,
+      "noodle": "건면",
+      "match": "오뚜기 컵누들 ?우동맛$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-001000300-0748",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-001000300-0748&foodCd=P108-001000300-0748&searchDetailMode=",
+        "per100g": {
+          "kcal": 315.0,
+          "sodiumMg": 2336.0
+        },
+        "packGrams": 38.1,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "cupnoodle-mara",
+      "name": "컵누들 마라탕",
+      "maker": "오뚜기에스에프(주)",
+      "kcal": 150,
+      "sodiumMg": 900,
+      "grams": 44.7,
+      "soup": true,
+      "noodle": "건면",
+      "match": "오뚜기 컵누들 ?마라탕맛?$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-002000300-0022",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-002000300-0022&foodCd=P108-002000300-0022&searchDetailMode=",
+        "per100g": {
+          "kcal": 336.0,
+          "sodiumMg": 2013.0
+        },
+        "packGrams": 44.7,
+        "packs": 1,
+        "createdOn": "2023-12-22",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "cupnoodle-sesame",
+      "name": "컵누들 참깨라면",
+      "maker": "오뚜기에스에프(주)",
+      "kcal": 140,
+      "sodiumMg": 950,
+      "grams": 37.5,
+      "soup": true,
+      "noodle": "건면",
+      "match": "컵누들 ?참깨라면$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-003000300-0036",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-003000300-0036&foodCd=P108-003000300-0036&searchDetailMode=",
+        "per100g": {
+          "kcal": 373.0,
+          "sodiumMg": 2533.0
+        },
+        "packGrams": 37.5,
+        "packs": 1,
+        "createdOn": "2024-12-05",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "noodlefit-shoyu",
+      "name": "누들핏 쇼유완탕",
+      "maker": "우일수산㈜",
+      "kcal": 120,
+      "sodiumMg": 1010,
+      "grams": 30.0,
+      "soup": true,
+      "noodle": "건면",
+      "match": "누들핏 ?쇼유완탕$",
+      "brothShare": {
+        "value": null,
+        "basis": "none-cup"
+      },
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-001000300-0700",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-001000300-0700&foodCd=P108-001000300-0700&searchDetailMode=",
+        "per100g": {
+          "kcal": 400.0,
+          "sodiumMg": 3367.0
+        },
+        "packGrams": 30.0,
+        "packs": 1,
+        "createdOn": "2025-12-17",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "haek-buldak",
+      "name": "핵불닭볶음면",
+      "maker": "삼양식품(주)",
+      "kcal": 555,
+      "sodiumMg": 1450,
+      "grams": 140.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "핵불닭볶음면$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-009000400-0218",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-009000400-0218&foodCd=P108-009000400-0218&searchDetailMode=",
+        "per100g": {
+          "kcal": 396.0,
+          "sodiumMg": 1036.0
+        },
+        "packGrams": 140.0,
+        "packs": 1,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    },
+    {
+      "id": "sacheon-jjapa",
+      "name": "사천짜파게티",
+      "maker": "(주)농심",
+      "kcal": 600,
+      "sodiumMg": 1080,
+      "grams": 137.0,
+      "soup": false,
+      "noodle": "유탕면",
+      "match": "사천 ?짜파게티$",
+      "brothShare": null,
+      "label": {
+        "source": "식품의약품안전처 식품영양성분 DB",
+        "foodCode": "P108-004000400-0088",
+        "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=P108-004000400-0088&foodCd=P108-004000400-0088&searchDetailMode=",
+        "per100g": {
+          "kcal": 438.0,
+          "sodiumMg": 788.0
+        },
+        "packGrams": 548.0,
+        "packs": 4,
+        "createdOn": "2024-12-31",
+        "asOf": "2026-09-29",
+        "checkedOn": "2026-12-30"
+      }
+    }
+  ]
+}

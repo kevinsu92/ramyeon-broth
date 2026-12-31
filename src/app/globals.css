@@ -1,0 +1,119 @@
+:root{color-scheme:light;--tile:#dbe2da;--bowl:#eff1ea;--broth:#b93816;--ink:#1d2421;--cream:#fff3dd;--night:#22343d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bowl);color:var(--ink);font:400 16px/1.5 'Pretendard Variable',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:4px}
+button,summary{font-family:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+h1{font-size:44px;line-height:1.12;letter-spacing:-.045em;font-weight:800}
+.stage{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:var(--tile)}
+.stage.tilt{touch-action:none}
+/* 자바스크립트를 받기 전에도 나트륨 수가 읽히게 국물 자리를 칠해 둔다. 캔버스가 그려지면 걷는다 */
+.stage.first:not(.drawn):not(.dry)::before{content:"";position:absolute;left:0;right:0;top:38%;bottom:0;background:var(--broth)}
+@media (max-height:700px){.stage.first:not(.drawn):not(.dry)::before{top:44%}}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%}
+.layer{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;max-width:430px;margin:0 auto;padding:14px 22px 22px}
+.pick{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:12px}
+.pick details summary{list-style:none;min-height:44px;min-width:56px;display:flex;align-items:center;justify-content:flex-end;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pick details summary::-webkit-details-marker{display:none}
+.doc details{margin-top:20px;border-top:1px solid #1d242133}
+.doc summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}
+details nav{position:absolute;z-index:3;left:12px;right:12px;top:80px;max-height:min(70svh,600px);overflow:auto;background:var(--bowl);color:var(--ink);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:0 14px}
+details nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid #1d242133;text-decoration:none;font-weight:700}
+details nav a[aria-current]{color:var(--broth)}
+details nav small{font-weight:400;font-size:13px;text-align:right}
+.stage h1{margin-top:8px}
+.why{margin-top:12px;font-size:17px}
+.num{margin-top:auto;color:var(--cream)}
+.num>p:not(.fine){font-weight:700}
+.stage.dry .num{color:var(--ink)}
+.num strong{display:block;font-size:76px;line-height:1;letter-spacing:-.055em}
+.stage strong small{font-size:28px;letter-spacing:0;margin-left:4px}
+.fine{font-size:14px;font-weight:400;margin-top:6px}
+.fine:empty{display:none}
+.num .base{font-size:13px;font-weight:400;margin-left:6px}
+.num strong+.fine,.live strong+.fine{margin-top:10px}
+.nowrap{white-space:nowrap}
+.stayed a{display:inline-block;padding:12px 0;margin:-12px 0}
+.opened,details[open] .closed{display:none}
+details[open] .opened{display:inline}
+.main,.second{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:6px;font-size:20px;font-weight:800;text-decoration:none;margin-top:10px}
+.main{background:var(--cream);color:#6b1a08}
+.second{background:var(--ink);color:var(--cream);font-size:20px}
+.source{font-size:13px}
+.doc .source{margin:0 0 4px}
+.proof{font-size:14px;margin-top:8px}
+.grain{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stayed h1{font-size:30px}
+.stayed .names{font-size:22px;line-height:1.35;font-weight:800;margin-top:8px}
+.waiting{margin-top:8px}
+/* 320px: 온 그릇 안내가 국물 면에 겹치지 않게 파 조각 설명만 이 화면에서 뺀다. 몇 곳이 불렀는지는 남는다 */
+@media (max-width:340px){.stage.first .layer:has(.waiting) .pieces{display:none}}
+/* 결과 화면: 견줌은 진하게, 한계는 선 아래 옅게, 다른 그릇으로 가는 길은 따로 한 줄 */
+.stayed .swap{font-size:15px;font-weight:700;margin-top:10px}
+.stayed .context{font-size:13px;color:#4b5550;border-top:1px solid #1d242133;padding-top:6px;margin-top:8px}
+.stayed a.more{display:flex;align-items:center;width:max-content;min-height:44px;padding:0;margin:0;font-size:15px}
+@media (min-width:390px){.saltbowl{max-width:340px}}
+.band{display:block;width:calc(100% + 44px);margin:-20px -22px 14px}
+.ring{display:inline-block;width:14px;height:8px;border:2px solid #6f9a34;border-radius:50%;margin-right:8px;vertical-align:middle}
+.proof-source a{display:inline-block;padding:14px 0;margin:-14px 0}
+a.text{display:flex;align-items:center;justify-content:center;text-align:center}
+.text{background:none;border:0;min-height:44px;width:100%;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.pick .text{width:auto;min-width:56px}
+.live{margin-top:10px}
+.live>p:not(.fine){font-weight:700}
+.live strong{display:block;font-size:80px;line-height:1.05;letter-spacing:-.055em}
+.foot{margin-top:auto;padding-top:12px}
+.foot .main{background:var(--ink);color:var(--cream)}
+.foot .second{background:var(--cream);color:var(--ink);border:1px solid #1d242140}
+.stage.tilt .foot .text{min-height:48px}
+.foot .fine,.foot .text{background:var(--bowl);color:var(--ink);border-radius:4px}
+.foot .fine{padding:4px 8px}
+.foot .text{margin-top:8px}
+.row{display:flex;gap:8px;margin-top:8px}
+.row .text{flex:auto}
+.who{display:grid;grid-template-columns:repeat(4,1fr) 52px;gap:8px;margin-top:10px}
+.who .text{margin-top:0;font-size:13px;font-weight:400}
+.who button{min-height:52px;border:0;border-radius:6px;background:var(--cream);color:var(--ink);font-weight:800}
+.saltbowl{display:block;width:100%;max-width:300px;max-height:36svh;aspect-ratio:1;object-fit:contain;margin:14px auto 0}
+.shake{display:block;width:100%;background:none;border:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+.clink{display:block;width:calc(100% + 44px);margin:auto -22px 0;aspect-ratio:1.95}
+/* 부딪칠 때 그릇이 튀지 않게 두 줄 자리를 지킨다 */
+.stage.meet h1{min-height:2.24em}
+.stage.meet h1.clinked{font-size:88px;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;margin:8px -22px auto;text-align:center}
+.two b{display:block;font-size:26px;line-height:1.2}
+.stage.morning,.stage.received,.stage.meet{background:var(--night);color:#eef3f3}
+.stage.morning>canvas,.stage.received>canvas,.stage.meet>canvas{display:none}
+.morning .foot .fine,.morning .foot .text,.meet .foot .fine,.meet .foot .text{background:none;color:#eef3f3}
+.morning .foot .main,.received .foot .main,.meet .foot .main{background:#eef3f3;color:#1f3038}
+.doc{max-width:430px;margin:0 auto;padding:20px 22px 48px}
+.doc h1{font-size:30px;margin:8px 0 12px}
+.doc h2{font-size:18px;margin:28px 0 8px}
+.doc p,.doc ul{margin-top:10px}
+.doc ul{padding-left:18px}
+.doc li{margin:6px 0}
+.doc small{display:block;font-size:13px;color:#4b5550}
+.doc>p>a:only-child,.doc h2 a,.doc section>p>a:only-child{display:inline-block;padding:10px 0}
+.doc li a{display:inline-block;padding:10px 0}
+.page .second{max-width:240px}
+@media (max-height:700px){.stage.meet h1.clinked{font-size:68px}.clink{width:calc(100% + 40px);margin:auto -20px 0}h1{font-size:34px}.layer{padding:6px 20px 14px}.proof{font-size:13px;margin-top:6px;line-height:1.4}.foot .row{margin-top:4px}.foot .row .text{font-size:14px;padding:0 2px}.why{margin-top:6px;font-size:15px}.num strong{font-size:60px}.live strong{font-size:60px}.main,.second{min-height:48px;margin-top:8px;font-size:18px}.fine{margin-top:2px}.saltbowl{max-height:34svh;margin-top:6px}details nav{top:72px;max-height:408px}.stayed h1{font-size:26px}.stayed p,.stayed .names{margin-top:2px;line-height:1.35}.stayed .names{font-size:19px}.stayed .fine{font-size:13px}.stayed .swap{font-size:13px;margin-top:6px}.stayed .context{margin-top:6px}.stage.stop .foot{padding-top:4px}.num .fine{font-size:13px;line-height:1.4}.num strong+.fine{margin-top:6px}}
+@media (max-height:700px){.stage.received .saltbowl{max-height:28svh}}
+h1[tabindex]:focus{outline:none}
+/* 가로로 눕힌 폰: 한 화면에 눌러 담으면 글이 국물에 겹친다. 세로 화면 높이를 지키고 밀어서 본다 */
+@media (orientation:landscape) and (max-height:500px){.stage,.layer{min-height:568px}.stage.tilt{touch-action:pan-y}}
+@media (forced-colors:active){.stage>canvas{display:none}}
+.doc li a{display:inline-block;vertical-align:top}
+/* 손끝: 큰 단추는 아래에 단색 턱이 있고, 누르면 그만큼 내려앉는다 */
+.main,.who button{border-bottom:4px solid rgba(29,36,33,.4);transition:transform .06s,border-bottom-width .06s}
+.main:active,.who button:active{transform:translateY(3px);border-bottom-width:1px}
+.foot .main{border-bottom:4px solid #000a}
+.morning .foot .main,.received .foot .main,.meet .foot .main{border-bottom:4px solid #7f9097}
+.stage .foot .main:active{border-bottom-width:1px}
+.foot .text:active{transform:translateY(2px)}
+.tools{display:flex;gap:4px}.tools .text{width:auto;min-width:56px;margin:0}
+.live strong{transform-origin:left bottom}
+@media (prefers-reduced-motion:no-preference){.live strong{animation:tick .16s ease-out}@keyframes tick{from{transform:scale(1.045)}}.stage.stop h1{animation:put .28s ease-out}@keyframes put{from{opacity:0;transform:translateY(10px)}}}
+details nav .from{margin:0;padding:10px 0;font-size:13px;border-bottom:1px solid #1d242133}
+details nav .from a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;border:0;text-decoration:underline;font-weight:400}

@@ -1,0 +1,67 @@
+{
+ "dailySodiumMg": 2000,
+ "recommended": {
+  "fried": 0.68,
+  "dry": 0.72,
+  "shinGunmyun": 0.82,
+  "low": 0.49,
+  "cup": null
+ },
+ "measurements": [
+  {
+   "id": "kca-2019",
+   "by": "한국소비자원",
+   "what": "인스턴트 건면 12종과 유탕면 1종을 봉지째 시험",
+   "brothShare": 0.72,
+   "brothMg": 1243,
+   "noodleMg": 483,
+   "totalMg": 1725,
+   "url": "https://www.kca.go.kr/webzine/board/view?menuId=MENU00307&linkId=176&div=kca_2005",
+   "products": [
+    {
+     "name": "신라면건면",
+     "totalMg": 1767,
+     "brothMg": 1450,
+     "noodleMg": 317,
+     "noodlePct": 18
+    },
+    {
+     "name": "멸치칼국수(농심)",
+     "totalMg": 1658,
+     "brothMg": 1367,
+     "noodleMg": 291,
+     "noodlePct": 18
+    },
+    {
+     "name": "유탕면 1종(이름 비공개)",
+     "totalMg": 1787,
+     "brothMg": 1216,
+     "noodleMg": 571,
+     "noodlePct": 32
+    }
+   ]
+  },
+  {
+   "id": "kca-2026",
+   "by": "한국소비자원",
+   "what": "매운맛 라면 12종 보도자료가 2019년 보고서를 인용",
+   "brothShare": 0.7,
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558"
+  },
+  {
+   "id": "kjcn-2013",
+   "by": "김형숙 외, 대한지역사회영양학회지 18(4) 365~371",
+   "what": "대학 학생식당 4곳의 라면 5종. 면 쪽에 건더기 포함",
+   "brothShare": 0.49,
+   "brothMg": 1148,
+   "noodleMg": 1185,
+   "totalMg": 2333,
+   "url": "http://dx.doi.org/10.5720/kjcn.2013.18.4.365",
+   "drankShare": {
+    "men": 0.61,
+    "women": 0.36,
+    "n": 347
+   }
+  }
+ ]
+}

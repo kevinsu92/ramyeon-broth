@@ -1,0 +1,158 @@
+[
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Claude Haiku 5.5",
+  "sha256": "7502e7ea6e526098db0b6a5dd7b1bf93d1d5275eb08664420934704dff8b954d"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Claude Haiku 5.5",
+  "sha256": "496a5798c4dce2942534a4ecc417ad986412686400a8ca70870d698b7d0f3e47"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "72c6549b1eb764a8571b970f79ea79c6f283b58f820d122067854106b6f568da"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "5e383c06bdb9e9c77c7f62a0a2b5a5a1a70dedd45c7e27dc49f61575056ea6a6"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "GPT-6 Luna",
+  "sha256": "dd1b3b7ccc13736e31f6345d6640dbf0c710c0071452ef9e2940f4f5c82c85c7"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Google AI Overviews",
+  "sha256": "32f5a86ed6cfb1e36b93cb558c0832edb044285bcf1e819ef0656ff226cb3a23"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Google AI Overviews",
+  "sha256": "e3651d234e8c973434044894334626bb57944b7005099e107da1fb3c66568ccb"
+ },
+ {
+  "week": "2026-12-06",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Naver AI Briefing",
+  "sha256": "50ce01190632dc753d3b157305260135fcbef610e33958c170715d3398ec244d"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-spicy-ramen",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "64a77b3c47b13c9a3994a4a98dc96d550f7d4dcb9a18cd59e0a6a5fe50317515"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Claude Haiku 5.5",
+  "sha256": "feb6da70c6c6459dd3476e3952efaf7c582485fc028f09be8b263945a4de8e49"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Claude Haiku 5.5",
+  "sha256": "5731c4a26ebb8a5cf5efd3ec832e72a36f5c0be3d0396637e31db54515a2d142"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "b9888a1067a6c0da5f70835cf1a526b802286f3c88f8a501a2c97a76a6b47a79"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-diet-meal",
+  "ai": "GPT-6 Luna",
+  "sha256": "0c97b9e70ca914d0dca14873fb6e71e25a8e6251935f9559811403f4ae53f857"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Google AI Overviews",
+  "sha256": "590be1fb436c25c5fda427c108ea70aa904784449ee13234eccb9f32e71852d2"
+ },
+ {
+  "week": "2026-12-13",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Naver AI Briefing",
+  "sha256": "cdba69d0826b7092f99fd09242691125e37377e706dc036d71474456302a461d"
+ },
+ {
+  "week": "2026-12-20",
+  "question": "food-instant-best-spicy-ramen",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "9fb2ee20c8bf07ca93eb44ae5366e97da5783eb3ff493ea57f25cc5680f19480"
+ },
+ {
+  "week": "2026-12-20",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Claude Haiku 5.5",
+  "sha256": "9c383462604423f7129eca387cef35de3a71bccce9bc70487aa52c120c65a571"
+ },
+ {
+  "week": "2026-12-20",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "ded066f1a28a2a872b764b60fb61eaea3a1028dcdc857756b259aea270f21f1e"
+ },
+ {
+  "week": "2026-12-20",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Google AI Overviews",
+  "sha256": "c4936dea097a5cd8c0a01f1faca3936328ba96cb64e9efd325c84dc5c76f45a8"
+ },
+ {
+  "week": "2026-12-20",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Naver AI Briefing",
+  "sha256": "32a9e3ee54136a222a3beb4914dd049d4a9c41168bc4d5a2b8db8aad98144d40"
+ },
+ {
+  "week": "2026-12-27",
+  "question": "food-instant-best-spicy-ramen",
+  "ai": "Google AI Overviews",
+  "sha256": "8e52acb16343efb3a43141ed3f7b1165ccc4ca9cec3612ccfb74db6b800316a8"
+ },
+ {
+  "week": "2026-12-27",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Claude Haiku 5.5",
+  "sha256": "fe350536e718d786b55b1a640ec4e979d122d37ed8c47568176c44ee9f7b4723"
+ },
+ {
+  "week": "2026-12-27",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Gemini 3.5 Flash-Lite",
+  "sha256": "ecf1ff04ce8cf2f296b5d6fa6f337d322c4955866a9847c7ff9c345c7b245a19"
+ },
+ {
+  "week": "2026-12-27",
+  "question": "food-instant-best-diet-meal",
+  "ai": "GPT-6 Luna",
+  "sha256": "b7e00764079ead7646435a79489fc0ba77a47bf36a4e62b12e3c7c0b9998d484"
+ },
+ {
+  "week": "2026-12-27",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Google AI Overviews",
+  "sha256": "b60fc9cd7599537d3599d09a1200bb6ea9eb78eaf4a0323eadd0ee882a610e21"
+ },
+ {
+  "week": "2026-12-27",
+  "question": "food-instant-best-diet-meal",
+  "ai": "Naver AI Briefing",
+  "sha256": "45c8262d737c34cdf98ac3a7f9b89068155267416483e2dae9befb65839f66cf"
+ }
+]
