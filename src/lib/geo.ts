@@ -1,5 +1,6 @@
 // 검색과 AI 가 읽는 구조화 데이터와 llms.txt. 화면에 있는 사실만 옮긴다.
 import { genrankQuestionUrl, formatWeek } from "./genrank.ts";
+import { pageUrl } from "./path.ts";
 import { RAMEN, latestWeeks, type Data, type Ramen } from "./ramen.ts";
 
 export const SITE_NAME = "라면 국물 두고 가";
@@ -12,7 +13,7 @@ export const breadcrumb = (site: string, name: string, path: string) => ({
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${site}/` },
-    { "@type": "ListItem", position: 2, name, item: `${site}${path}` },
+    { "@type": "ListItem", position: 2, name, item: pageUrl(site, path) },
   ],
 });
 
@@ -27,14 +28,14 @@ export const questionPage = (site: string, slug: string, question: string, names
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: question,
-    url: `${site}/q/${slug}`,
+    url: pageUrl(site, `/q/${slug}`),
     inLanguage: "ko",
     citation: genrankQuestionUrl(slug),
     mainEntity: {
       "@type": "ItemList",
       itemListOrder: "https://schema.org/ItemListUnordered",
       numberOfItems: found.length,
-      itemListElement: found.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: `${site}/ramen/${r.id}` })),
+      itemListElement: found.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: pageUrl(site, `/ramen/${r.id}`) })),
     },
   };
 };
@@ -49,12 +50,12 @@ export function llmsTxt(site: string, data: Data): string {
     "",
     `## 라면 질문과 AI의 답 (${formatWeek(data.latest)} 측정${data.note ? ", 저장해 둔 값" : ""})`,
     "",
-    ...weeks.map((w) => `- [${w.text}](${site}/q/${w.slug}): AI ${w.answers.length}곳이 답했고, 국물이나 스프를 덜 먹는 법을 적은 곳은 ${w.answers.filter((a) => a.leave).length}곳, 나트륨을 말한 곳은 ${w.sodium.mentioned}곳, 몇 mg인지까지 적은 곳은 ${w.sodium.withMg}곳입니다.${w.slug === "food-instant-best-spicy-ramen" ? " 추천만 물었고 국물을 남길지는 묻지 않았습니다." : ""} 원문: ${genrankQuestionUrl(w.slug)}`),
-    `- [새로 불린 라면](${site}/new): 지난 두 주에 없다가 가장 최근 답에 나온 이름`,
+    ...weeks.map((w) => `- [${w.text}](${pageUrl(site, `/q/${w.slug}`)}): AI ${w.answers.length}곳이 답했고, 국물이나 스프를 덜 먹는 법을 적은 곳은 ${w.answers.filter((a) => a.leave).length}곳, 나트륨을 말한 곳은 ${w.sodium.mentioned}곳, 몇 mg인지까지 적은 곳은 ${w.sodium.withMg}곳입니다.${w.slug === "food-instant-best-spicy-ramen" ? " 추천만 물었고 국물을 남길지는 묻지 않았습니다." : ""} 원문: ${genrankQuestionUrl(w.slug)}`),
+    `- [새로 불린 라면](${pageUrl(site, "/new")}): 지난 두 주에 없다가 가장 최근 답에 나온 이름`,
     "",
     "## 라면 한 개의 나트륨 (식약처 식품영양성분 DB)",
     "",
-    ...RAMEN.map((r) => `- [${r.name}](${site}/ramen/${r.id}): ${mg(r.sodiumMg)}mg${r.soup ? "" : ", 따라 버릴 국물이 없는 라면"}`),
+    ...RAMEN.map((r) => `- [${r.name}](${pageUrl(site, `/ramen/${r.id}`)}): ${mg(r.sodiumMg)}mg${r.soup ? "" : ", 따라 버릴 국물이 없는 라면"}`),
     "",
     "## 한계",
     "",

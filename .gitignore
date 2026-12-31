@@ -8,3 +8,4 @@ data/raw
 *.tsbuildinfo
 launch/
 cache/
+out/

@@ -1,8 +1,9 @@
 // 설치된 Chrome 으로 320×568, 375×667, 390×844 에서 따르기, 아침, 보내기, 받기, 주소별 화면을 본다. 바깥 요청은 막는다.
-// 사용: 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:mobile`. SHOTS=폴더 를 주면 화면을 저장한다
+// 사용: 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:mobile`. GitHub Pages 판은 BASE_URL 에 /ramyeon-broth 까지 넣는다. SHOTS=폴더 를 주면 화면을 저장한다
 import { chromium } from "playwright-core";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const ORIGIN = new URL(BASE).origin;
 const SHOTS = process.env.SHOTS;
 const browser = await chromium.launch({ channel: "chrome" });
 let bad = 0;
@@ -18,24 +19,24 @@ for (const [path, body] of [["/", "국물,"], ["/ramen/shin", "식약처"], ["/q
   check(html.includes("출처: GenRank.com"), `${path} 출처 글자`);
   check(/<title>[^<]+<\/title>/.test(html) && /name="description"/.test(html), `${path} title, description`);
   const og = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
-  const img = og && (await fetch(BASE + new URL(og).pathname));
+  const img = og && (await fetch(ORIGIN + new URL(og).pathname));
   check(img?.ok && img.headers.get("content-type") === "image/png", `${path} og:image`);
 }
-const ics = await fetch(`${BASE}/ics?day=20261231`);
+const ics = await fetch(`${BASE}/ics/20261231.ics`);
 const robots = await (await fetch(`${BASE}/robots.txt`)).text();
 check(/Sitemap: .+\/sitemap\.xml/.test(robots), "robots.txt");
 const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
-check(map.includes("/ramen/buldak<") && map.includes("/ramen/shin-gunmyun<") && !map.includes("/ramen/shin<"), "sitemap");
+check(/\/ramen\/buldak\/?</.test(map) && /\/ramen\/shin-gunmyun\/?</.test(map) && !/\/ramen\/shin\/?</.test(map), "sitemap");
 const home = await (await fetch(BASE + "/")).text();
 check(/rel="canonical"/.test(home) && /og:site_name/.test(home) && home.replaceAll("<!-- -->", "").includes("폰을 기울여 따르면 덜 먹은 나트륨을 어림해요.") && home.replaceAll("<!-- -->", "").includes("바꾸면 많아야 250mg 줄어요."), "첫 화면 canonical, og, 글");
 check(/<h1><span class="sr">신라면 더레드(<!-- -->)? /.test(await (await fetch(`${BASE}/ramen/shin-red`)).text()), "라면 쪽 h1 에 이름");
 check(ics.ok && (await ics.text()).includes("DTSTART:20261231T080000"), "달력");
-check((await fetch(`${BASE}/ics?day=x`)).status === 400, "달력 날짜 거절");
+check((await fetch(`${BASE}/ics/x.ics`)).status === 404, "달력 날짜 거절");
 check((await fetch(`${BASE}/ramen/none`)).status === 404, "없는 라면 404");
 
 for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, permissions: ["clipboard-read", "clipboard-write", "accelerometer", "gyroscope"] });
-  await context.route("**/*", (route) => (new URL(route.request().url()).origin === new URL(BASE).origin ? route.continue() : route.abort()));
+  await context.route("**/*", (route) => (new URL(route.request().url()).origin === ORIGIN ? route.continue() : route.abort()));
   await context.addInitScript(() => { Object.defineProperty(navigator, "share", { value: undefined }); });
   const page = await context.newPage();
   const errors = [];
@@ -104,7 +105,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   check(await page.getByText("남았어요.").isVisible() || await page.getByText("두고 가시네요.").isVisible(), `${at} 멈춤 화면`);
   await layout("stop");
   await fits("stop");
-  check(/\/ics\?day=20\d{6}$/.test(await page.getByRole("link", { name: "아침 8시에 보러 오기" }).getAttribute("href")), `${at} 달력 주소`);
+  check(/\/ics\/20\d{6}\.ics$/.test(await page.getByRole("link", { name: "아침 8시에 보러 오기" }).getAttribute("href")), `${at} 달력 주소`);
 
   await page.getByRole("button", { name: "지금 말려 보기" }).click();
   check(await page.getByText("미리 보기").isVisible(), `${at} 미리 보기`);
@@ -223,7 +224,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await layout("pieces-sent");
   await fits("pieces-sent");
   await page.getByRole("link", { name: "매운 라면 답에선 한 곳" }).click();
-  await page.waitForURL(/\/ramen\/(?!shin-gunmyun)[a-z-]+$/);
+  await page.waitForURL(/\/ramen\/(?!shin-gunmyun)[a-z-]+\/?$/);
   await page.getByRole("button", { name: /눌러서 따르기/ }).click();
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "조금 더 따르기" }).click();
   await page.waitForTimeout(800);
@@ -295,7 +296,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await layout("news-other");
   await fits("news-other");
   await page.getByRole("link", { name: "신라면 그릇 열기" }).click();
-  await page.waitForURL(/ramen\/shin$/);
+  await page.waitForURL(/ramen\/shin\/?$/);
   await page.waitForTimeout(3200);
   const newsBottom = await page.locator(".layer .proof").evaluate((el) => el.getBoundingClientRect().bottom);
   check(newsBottom <= Math.round(height * (height < 700 ? 0.44 : 0.38)), `${at} 새 주 글이 국물에 겹침 ${newsBottom}`);
@@ -325,9 +326,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await fits("who");
   await page.keyboard.press("Escape");
   check((await page.locator(".who").count()) === 0 && (await page.getByRole("button", { name: "지금 말려 보기" }).count()) === 1, `${at} 보낼 사람 고르기에서 물러나기`);
-  await page.goto(new URL("/ramen/shin", page.url()).href, { waitUntil: "networkidle" });
+  await page.goto(BASE + "/ramen/shin", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "오늘 그릇 보기" }).click();
-  await page.waitForURL((u) => u.pathname === "/" || u.pathname.endsWith("shin-gunmyun"));
+  await page.waitForURL((u) => u.pathname === new URL(BASE + "/").pathname || /shin-gunmyun\/?$/.test(u.pathname));
   await page.locator(".stayed").waitFor();
 
   // 첫 그릇: 다섯 조각이 떠내려가고 한 곳이 남는다. 반쯤 따른 화면에서 파가 국물 위에 뜨지 않는다
@@ -368,7 +369,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
 // 키보드, 가로 화면, 저장 막힘, 자바스크립트 꺼짐
 const extra = async (options, init) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
-  await context.route("**/*", (route) => (new URL(route.request().url()).origin === new URL(BASE).origin ? route.continue() : route.abort()));
+  await context.route("**/*", (route) => (new URL(route.request().url()).origin === ORIGIN ? route.continue() : route.abort()));
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   await page.goto(GUN, { waitUntil: "networkidle" });

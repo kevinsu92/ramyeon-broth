@@ -2,6 +2,8 @@
 
 출처: [GenRank.com](https://www.genrank.com)
 
+배포 화면: https://kevinsu92.github.io/ramyeon-broth/ (GitHub Pages 판은 API 키 없이 저장해 둔 12월 27일 주까지의 값으로 만듭니다)
+
 라면 국물을 절반 남기면, AI가 부른 저칼로리 국물 라면 8개 가운데 하나로 바꾸는 것보다 나트륨이 더 줄어듭니다. AI가 매운 라면으로 부른 국물 봉지라면 12개와 견준 값입니다.
 
 폰을 기울여 라면 국물을 따르면, 그릇에 파 조각으로 떠 있던 AI 가운데 국물을 남기라는 말이 없던 곳부터 떠내려갑니다. 두고 간 국물은 마른 소금 그릇이 되고, 가족에게 보낼 수 있고, 받은 가족이 국물을 두고 간 뒤 단추를 누르면 두 사람의 그릇이 "짠" 하고 부딪칩니다.
@@ -45,11 +47,11 @@
 
 ## 코드에서 확인하기
 
-- 폰 기울기는 `devicemotion` 으로 읽고, 아이폰에서는 먼저 허락을 묻습니다. 허락하지 않아도 손가락과 단추로 따릅니다(`src/components/Stage.tsx` 318, 340행).
+- 폰 기울기는 `devicemotion` 으로 읽고, 아이폰에서는 먼저 허락을 묻습니다. 허락하지 않아도 손가락과 단추로 따릅니다(`src/components/Stage.tsx` 319, 341행).
 - 두고 간 나트륨은 `나트륨 × 국물 몫 × 따른 비율` 을 10mg 단위로 반올림합니다(`src/lib/broth.ts` 44행의 `leftMg`).
-- 두고 간 양이 라면을 바꿔서 줄어드는 양보다 클 때만 둘을 견줍니다(`src/components/Stage.tsx` 548행, `src/lib/ramen.ts` 의 `swapOf`). 96짝 모두 국물 쪽이 큰지는 시험이 다시 셉니다(`src/lib/__tests__/ramen.test.ts` 34행).
+- 두고 간 양이 라면을 바꿔서 줄어드는 양보다 클 때만 둘을 견줍니다(`src/components/Stage.tsx` 549행, `src/lib/ramen.ts` 의 `swapOf`). 96짝 모두 국물 쪽이 큰지는 시험이 다시 셉니다(`src/lib/__tests__/ramen.test.ts` 34행).
 - GenRank 응답은 `toAsked`(`src/lib/picks.ts` 40행)가 AI별 라면 이름과 국물 말로 바꿉니다. 새 주는 두 질문의 주가 같을 때만 더합니다(`src/lib/ramen.ts` 의 `loadWeeks`).
-- 응답은 21,600초마다 다시 읽습니다(`src/lib/genrank-api.ts` 의 `REVALIDATE`).
+- 서버 배포에서는 응답을 21,600초마다 다시 읽습니다(`src/lib/genrank-api.ts` 의 `REVALIDATE`).
 - 다음 날 아침 그릇은 `dueBowl`(`src/lib/broth.ts` 130행)이 고릅니다.
 - 검색과 AI가 읽는 구조화 데이터와 `/llms.txt` 는 화면에 있는 사실만 옮깁니다(`src/lib/geo.ts`).
 
@@ -123,7 +125,7 @@
 
 ### 다시 여는 때
 
-- 다음 날 아침: 6시가 지나 열면 두고 간 국물이 마른 소금 그릇으로 보입니다(`src/lib/broth.ts` 의 `dueBowl`). "아침 8시에 보러 오기"는 그 시각의 달력 일정을 만듭니다(`src/app/ics/route.ts`).
+- 다음 날 아침: 6시가 지나 열면 두고 간 국물이 마른 소금 그릇으로 보입니다(`src/lib/broth.ts` 의 `dueBowl`). "아침 8시에 보러 오기"는 그 시각의 달력 일정을 만듭니다(`src/app/ics/[file]/route.ts`).
 - 다음 라면: 첫 화면 제목이 "지난번엔 4할 두고 갔어요."로 바뀌고 그 높이에 마른 자국이 남아 있습니다(`src/components/Stage.tsx`). 오늘 두고 간 그릇이 있으면 "오늘 그릇 보기"로 결과 화면에 돌아갑니다.
 - 새 측정 주: 지난번에 절반 넘게 두고 갔고 그 뒤에 남는 AI가 바뀌었으면 첫 화면 제목이 "그새 남는 AI가 바뀌었어요."가 됩니다(`src/lib/weekly.ts`). 사람이 아직 읽지 않은 새 주라면 첫 화면, 결과 화면, 펼침글 어디서도 바뀌었다고 하지 않고 읽기 전이라고 적습니다.
 - 가족이 보냈을 때: 받은 주소를 열면 보낸 사람의 소금 그릇이 보입니다. 내 국물을 두고 간 다음 "온 그릇과 짠 하기"를 누르면 두 그릇이 짠 하고, 그 짠을 돌려보낼 수 있습니다.
@@ -161,6 +163,17 @@ npm run build && npm start
 `GENRANK_API_KEY`는 서버에서만 읽습니다. 없으면 저장해 둔 값을 보여 주고 화면에 그렇게 적습니다.
 
 Vercel 에서는 공유 그림과 `/llms.txt` 에 적는 주소를 배포 환경값에서 읽습니다. 다른 곳에 올릴 때는 `SITE_URL` 에 주소를 넣습니다. 둘 다 없으면 들어온 요청의 주소를 쓰고, 이때는 화면을 요청마다 그립니다.
+
+### 배포는 두 가지입니다
+
+| | GitHub Pages | Vercel 같은 서버 |
+|---|---|---|
+| 빌드 | `npm run build:pages` 가 `out/` 에 정적 파일을 만듭니다 | `npm run build` |
+| 주소 | `/ramyeon-broth` 아래, 쪽 주소는 `/` 로 끝납니다 | 도메인 바로 아래 |
+| GenRank 값 | 빌드할 때의 저장본. 화면에 "저장해 둔 값"이라고 적습니다 | 키가 있으면 여섯 시간마다 다시 읽습니다 |
+| 응답 헤더(CSP 등) | 붙일 수 없습니다 | `next.config.mjs` 의 `headers` |
+
+`main` 에 올리면 `.github/workflows/pages.yml` 이 검사한 뒤 Pages 에 배포합니다. 저장소 Settings 의 Pages 에서 Source 를 "GitHub Actions" 로 둡니다. 내 컴퓨터에서는 `npm run build:pages` 뒤 `node scripts/serve-pages.mjs` 로 같은 경로에 띄워 볼 수 있습니다.
 
 검사할 때는 `npm run typecheck`와 `npm test`(64개)를 돌리고, 서버를 띄운 다음 `BASE_URL=http://localhost:3000 npm run test:mobile`을 돌립니다(설치된 Chrome 필요).
 

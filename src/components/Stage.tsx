@@ -6,6 +6,7 @@ import { Clink, SaltBowl } from "./Bowls";
 import Source from "./Source";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import { QUESTIONS } from "@/lib/picks";
+import { BASE_PATH } from "@/lib/path";
 import { buzz, muted, pourSound, setMuted, type PourSound } from "@/lib/pour";
 import { DRIFT_MS, SALT_MG_PER_GRAIN, draw, grainCount, peek, peekLean, PEEK_MS, rimOf } from "@/lib/draw";
 import { countWord, shortName } from "@/lib/words";
@@ -398,7 +399,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
 
   async function send(who: Who) {
     if (!bowl) return;
-    const url = `${location.origin}/#${writeSent({ id: bowl.id, poured: Math.max(0.01, 1 - bowl.remain), who, n: Math.random().toString(36).slice(2, 6) })}`;
+    const url = `${location.origin}${BASE_PATH}/#${writeSent({ id: bowl.id, poured: Math.max(0.01, 1 - bowl.remain), who, n: Math.random().toString(36).slice(2, 6) })}`;
     keepMine(url.slice(url.indexOf("#") + 1));
     await share(sendText(who, bowl.remain, bowl.salt, whenWord(bowl.at, Date.now())), url);
   }
@@ -408,7 +409,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     if (!bowl || !friend) return;
     const hash = writeReply(friend, { id: bowl.id, poured: Math.max(0.01, 1 - bowl.remain) });
     keepMine(hash);
-    return share(replyText(bowl.remain), `${location.origin}/#${hash}`);
+    return share(replyText(bowl.remain), `${location.origin}${BASE_PATH}/#${hash}`);
   };
 
   async function share(text: string, url: string) {
@@ -560,7 +561,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
             )}
             <div className="foot">
               {friend ? <button type="button" className="main" onClick={() => { setMessage(null); setSending(false); setPhase("meet"); setClinks(1); }}>온 그릇과 짠 하기</button>
-                : <a className="main" href={`/ics?day=${ymd(new Date(morningAfter(bowl.at)))}`}>아침 8시에 보러 오기</a>}
+                : <a className="main" href={`${BASE_PATH}/ics/${ymd(new Date(morningAfter(bowl.at)))}.ics`}>아침 8시에 보러 오기</a>}
               {sending ? sendBlock("text", "") : (
                 <div className="row">
                   <button type="button" className="text" onClick={() => { setPreview(true); setMessage(null); setPhase("morning"); }}>지금 말려 보기</button>
@@ -585,7 +586,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
               <div className="row" style={met ? undefined : { visibility: "hidden" }}>
                 <button type="button" className="text" onClick={() => setClinks((k) => k + 1)}>한 번 더 짠</button>
                 {back ? <button type="button" className="text" onClick={() => { history.replaceState(null, "", location.pathname); again(); }}>처음으로</button>
-                  : <a className="text" href={`/ics?day=${ymd(new Date(morningAfter(bowl.at)))}`}>아침 8시에 보러 오기</a>}
+                  : <a className="text" href={`${BASE_PATH}/ics/${ymd(new Date(morningAfter(bowl.at)))}.ics`}>아침 8시에 보러 오기</a>}
               </div>
             </div>
           </>

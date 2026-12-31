@@ -3,6 +3,8 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { ogSize } from "@/lib/og";
 
+export const dynamic = "force-static";
+
 export const alt = "타일 벽 아래로 기울어진 라면 국물. 국물, 두고 갈래요? 폰을 기울이면 안 드신 소금이 남아요. 출처: GenRank.com";
 export const size = ogSize;
 export const contentType = "image/png";

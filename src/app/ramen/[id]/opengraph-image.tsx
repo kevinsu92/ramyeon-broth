@@ -1,6 +1,8 @@
 import { ogImage, ogSize } from "@/lib/og";
 import { RAMEN, findRamen } from "@/lib/ramen";
 
+export const dynamic = "force-static";
+
 export const alt = "라면 한 개의 나트륨";
 export const size = ogSize;
 export const contentType = "image/png";
