@@ -138,6 +138,7 @@ Vercel 에서는 공유 그림과 `/llms.txt` 에 적는 주소를 배포 환경
 
 | 화면에 나오는 문장 | 곁의 GenRank.com 주소 |
 |---|---|
+| "12.6~27 주 AI 답 72개 중 68개에 나트륨 mg 없음" | https://www.genrank.com/ko-kr/c/products-food-instant |
 | "매운 라면 답에서 AI 6곳 중 2곳이 불렀어요." | https://www.genrank.com/ko-kr/q/food-instant-best-spicy-ramen |
 | "저칼로리 라면 답에서 AI 6곳 중 3곳이 불렀어요." | https://www.genrank.com/ko-kr/q/food-instant-best-diet-meal |
 

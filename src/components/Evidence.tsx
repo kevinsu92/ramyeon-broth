@@ -5,7 +5,7 @@ import { leftMg } from "@/lib/broth";
 import { QUESTIONS } from "@/lib/picks";
 import Source from "./Source";
 import Bars from "./Bars";
-import { ASKED, SURVEY, WITH_MG, entityUrl } from "@/lib/survey";
+import { ASKED, CATEGORY_URL, SURVEY, WITH_MG, entityUrl } from "@/lib/survey";
 import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
 
 const n = (v: number) => v.toLocaleString("ko-KR");
@@ -36,6 +36,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
           {SURVEY.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noreferrer">GenRank.com 질문 원문: {q.text}</a><b>{q.withMg}<small>/{q.answers}개</small></b></li>)}
         </ul>
         <p className="cite">{shortWeek(SURVEY.from)}부터 {shortWeek(SURVEY.to)}까지 측정. 저칼로리 라면 답 {total.answers}개 가운데 {total.kcal}개는 열량을 수로 적었어요.</p>
+        <a className="brand" href={CATEGORY_URL} rel="noreferrer">GenRank.com 라면 및 간편식 순위</a>
         {entityUrl(ramen.id) && <a className="brand" href={entityUrl(ramen.id)!} rel="noreferrer">GenRank.com의 {ramen.name} 페이지</a>}
       </section>
 
