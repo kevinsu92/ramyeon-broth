@@ -8,6 +8,12 @@
 
 라면을 다 먹고 국물을 마실지 망설이는 사람이, 그 자리에서 폰을 기울여 국물을 두고 가고 덜 먹은 나트륨을 보는 화면입니다.
 
+**[지금 기울여 보기 →](https://kevinsu92.github.io/ramyeon-broth/)** 설치와 가입 없이 휴대폰에서 바로 됩니다.
+
+<img src="public/screenshots/first.png" width="240" alt="첫 화면. 국물, 두고 갈래요?"> <img src="public/screenshots/tilt.png" width="240" alt="폰을 기울여 국물을 따르는 중"> <img src="public/screenshots/card.png" width="240" alt="가족에게 보내는 그림. 마른 그릇에 안 마신 소금이 남아 있고, AI에게 라면을 물은 답 72개 중 68개는 나트륨이 몇 mg인지 안 적었다고 적혀 있다">
+
+결과를 보낼 때 휴대폰이 그림 보내기를 지원하면 위 그릇 그림(`src/lib/card.ts`)이 함께 갑니다. 홈 화면에 추가하면 다음 날 아침에 마른 그릇을 바로 열 수 있습니다(`src/app/manifest.ts`).
+
 ## GenRank.com 답에서 알게 된 것
 
 - 2026년 12월 27일 주, 저칼로리 라면을 물었을 때는 AI 여섯 곳 중 다섯 곳이 국물이나 스프를 덜 먹는 법을 적었고 매운 라면을 물었을 때는 한 곳만 적었습니다. 매운 라면 질문은 추천만 물었습니다.

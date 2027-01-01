@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Clink, SaltBowl } from "./Bowls";
 import Source from "./Source";
 import Bars from "./Bars";
+import { bowlCard } from "@/lib/card";
 import { ASKED, WITH_MG } from "@/lib/survey";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import { QUESTIONS } from "@/lib/picks";
@@ -478,7 +479,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     if (!bowl) return;
     const url = `${location.origin}${BASE_PATH}/#${writeSent({ id: bowl.id, poured: Math.max(0.01, 1 - bowl.remain), who, n: Math.random().toString(36).slice(2, 6) })}`;
     keepMine(url.slice(url.indexOf("#") + 1));
-    await share(sendText(who, bowl.remain, bowl.salt, whenWord(bowl.at, Date.now())), url);
+    await share(sendText(who, bowl.remain, bowl.salt, whenWord(bowl.at, Date.now())), url, bowl);
   }
 
   /** 받은 사람이 돌려보낸다. 누가 누구에게인지는 받은 주소에 이미 있어 다시 묻지 않는다 */
@@ -486,12 +487,15 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     if (!bowl || !friend) return;
     const hash = writeReply(friend, { id: bowl.id, poured: Math.max(0.01, 1 - bowl.remain) });
     keepMine(hash);
-    return share(replyText(bowl.remain), `${location.origin}${BASE_PATH}/#${hash}`);
+    return share(replyText(bowl.remain), `${location.origin}${BASE_PATH}/#${hash}`, bowl);
   };
 
-  async function share(text: string, url: string) {
+  async function share(text: string, url: string, b: Saved) {
     if (navigator.share) {
-      try { await navigator.share({ text, url }); setMessage("보냈어요."); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
+      // 그림을 함께 보낼 수 있는 폰은 그릇 그림을 붙인다. 그림을 붙이면 주소를 따로 안 싣는 앱이 있어 글에 넣는다
+      const card = bowlCard(of(b.id).name, halOf(b.remain), b.salt);
+      const data = card && navigator.canShare?.({ files: [card] }) ? { files: [card], text: `${text}\n${url}` } : { text, url };
+      try { await navigator.share(data); setMessage("보냈어요."); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
     }
     try {
       await navigator.clipboard.writeText(`${text}\n${url}`);
