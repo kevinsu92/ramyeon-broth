@@ -5,6 +5,8 @@ a{color:inherit;text-underline-offset:4px}
 button,summary{font-family:inherit}
 button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+/* 마우스를 올리면 단추가 밝아지고 밑줄이 굵어진다. 손가락에는 걸지 않아 눌린 뒤 남지 않는다 */
+@media (hover:hover){button:hover,a.main:hover{filter:brightness(.95)}a:hover,.text:hover{text-decoration-thickness:2px}}
 h1{font-size:44px;line-height:1.12;letter-spacing:-.045em;font-weight:800}
 .stage{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:var(--tile)}
 .stage.tilt{touch-action:none}
@@ -127,7 +129,7 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .bars b{display:block;height:100%;background:var(--broth);transform-origin:left}
 .bars>div+div b{background:var(--ink)}
 .bars em{font-style:normal;text-align:right}
-@media (prefers-reduced-motion:no-preference){.main .rock{animation:rock 1.8s ease-in-out infinite}@keyframes rock{0%,100%{transform:rotate(0)}30%{transform:rotate(-38deg)}70%{transform:rotate(38deg)}}.bars b{animation:grow .9s .25s ease-out both}@keyframes grow{from{transform:scaleX(0)}}}
+@media (prefers-reduced-motion:no-preference){.main .rock{animation:rock 1.8s ease-in-out 3}@keyframes rock{0%,100%{transform:rotate(0)}30%{transform:rotate(-38deg)}70%{transform:rotate(38deg)}}.bars b{animation:grow .9s .25s ease-out both}@keyframes grow{from{transform:scaleX(0)}}}
 @media (prefers-reduced-motion:no-preference){.stage.first h1{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.stage.first .proof{animation:rise .7s .12s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
 .daily{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px;font-weight:600}
 .daily i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}
