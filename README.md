@@ -4,7 +4,7 @@
 
 배포 화면: https://kevinsu92.github.io/ramyeon-broth/ (GitHub Pages. 올릴 때와 매주 화요일에 GenRank API 를 불러 빌드하고 받은 날짜를 첫 화면에 적습니다. 읽지 못하면 저장해 둔 값을 보여 줍니다)
 
-시연 영상: https://youtube.com/shorts/yTPPdUxhWCM (앱 화면은 배포본 녹화이고 폰 틀, 국물, 자막은 영상에서 덧그렸습니다)
+시연 영상: https://youtube.com/shorts/295-TCFUr2A (앱 화면은 배포본 녹화이고 폰 틀, 국물, 자막은 영상에서 덧그렸습니다)
 
 라면을 다 먹고 국물을 마실지 망설이는 사람이, 그 자리에서 폰을 기울여 국물을 두고 가고 덜 먹은 나트륨을 보는 화면입니다.
 
