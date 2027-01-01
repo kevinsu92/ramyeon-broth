@@ -11,6 +11,7 @@ export interface Ramen {
   id: string;
   name: string;
   sodiumMg: number;
+  kcal: number;
   grams: number;
   soup: boolean;
   noodle: string;
@@ -200,4 +201,15 @@ export function newNames(d: Data, slug: string) {
   const old = before.map(bare).filter((x) => x.length > 1);
   const seen = (n: string) => old.some((x) => x.includes(bare(n)) || bare(n).includes(x));
   return { products, names: today.filter((n) => !known(n) && !seen(n)) };
+}
+
+/** 저칼로리를 물은 답이 신라면건면을 몇 번 불렀나. 두 라면의 나트륨이 같고 열량만 적을 때만 값이 있다 */
+export function sameSalt(d: Data) {
+  const base = findRamen("shin")!, dry = findRamen("shin-gunmyun")!;
+  const weeks = d.weeks.filter((w) => w.slug === "food-instant-best-diet-meal").sort((a, b) => a.week.localeCompare(b.week));
+  const answers = weeks.flatMap((w) => w.answers);
+  const hit = answers.filter((a) => a.names.some((n) => new RegExp(dry.match).test(n))).length;
+  if (!hit || base.sodiumMg !== dry.sodiumMg || dry.kcal >= base.kcal) return null;
+  const day = (w: string) => `${Number(w.slice(5, 7))}.${Number(w.slice(8))}`;
+  return { hit, total: answers.length, span: `${day(weeks[0].week)}~${day(weeks.at(-1)!.week)} 주`, base, dry };
 }

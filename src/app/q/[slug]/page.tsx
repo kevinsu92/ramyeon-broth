@@ -46,7 +46,7 @@ export default async function Page({ params }: Props) {
       <p><Link href="/">국물 두고 가</Link></p>
       <h1>{ASK[slug]} 질문에서 라면 고르기</h1>
       <p><b>“{week.text}”</b></p>
-      <p>AI {week.answers.length}곳이 답했어요. 그중 {week.sodium.mentioned}곳이 나트륨을 말했고 몇 mg인지까지 적은 곳은 {week.sodium.withMg ? `${week.sodium.withMg}곳이에요` : "없어요"}. <a href={genrankQuestionUrl(slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[slug]}</a>, {formatWeek(week.week)} 측정</p>
+      <p>AI {week.answers.length}곳이 답했어요. 그중 {week.sodium.mentioned}곳이 나트륨을 말했고 몇 mg인지까지 적은 곳은 {week.sodium.withMg ? `${week.sodium.withMg}곳이에요` : "없어요"}. <a href={genrankQuestionUrl(slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[slug]}</a>, <span className="nowrap">{formatWeek(week.week)} 측정</span></p>
       {week.auto && <p>이번 주 답은 규칙으로만 골랐고 사람이 읽기 전이에요.</p>}
       {slug === "food-instant-best-spicy-ramen" && <p>이 질문은 추천만 물었고 국물을 남길지는 묻지 않았어요.</p>}
       {week.answers.length === 0 && <p>이번 주에는 답이 없어요.</p>}

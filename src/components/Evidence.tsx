@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ASK, BROTH, CHECKED_ON, DAILY_MG, FACTS, bags, calls, dietTotals, latestWeeks, piecesOf, shareOf, swapOf, type Data, type Ramen } from "@/lib/ramen";
+import { ASK, BROTH, CHECKED_ON, DAILY_MG, FACTS, bags, calls, dietTotals, latestWeeks, piecesOf, sameSalt, shareOf, swapOf, type Data, type Ramen } from "@/lib/ramen";
 import { countWord, shortName } from "@/lib/words";
-import { leftMg } from "@/lib/broth";
+import { leftMg, saltG } from "@/lib/broth";
 import { QUESTIONS } from "@/lib/picks";
 import Source from "./Source";
+import Twins from "./Twins";
 import Bars from "./Bars";
 import { ASKED, CATEGORY_URL, SURVEY, WITH_MG, entityUrl } from "@/lib/survey";
 import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
@@ -26,9 +27,18 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
     return { slug, weeks, ais: [...new Set(weeks.flatMap((w) => w.answers.map((a) => a.ai)))] };
   }).filter((q) => q.weeks.length > 1);
   const saidIn = (slug: string) => latestWeeks(data).find((w) => w.slug === slug)?.answers.filter((a) => a.leave).length ?? 0;
+  const same = ramen.id === "shin" || ramen.id === "shin-gunmyun" ? sameSalt(data) : null;
+  const twins = same && [same.base, same.dry].map((r) => ({ id: r.id, name: r.name, kcal: r.kcal, salt: saltG(r.sodiumMg), half: leftMg(r.sodiumMg, shareOf(r).share, 0.5) }));
   return (
     <div className="doc">
       <Source />
+      {same && twins && (
+        <section id="same">
+          <h2>저칼로리라던 라면도 말리면 소금은 같아요</h2>
+          <Twins pair={twins} />
+          <p className="cite">저칼로리 라면을 물은 답 {same.total}개 중 {same.hit}개가 신라면건면을 불렀어요. 열량을 물은 답이라 틀린 답은 아니에요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {same.span} 측정, 나트륨과 열량은 식약처 값. 국물 몫은 어림이에요.</p>
+        </section>
+      )}
       <section id="survey">
         <h2>나트륨은 묻지 않고 라면 추천을 물은 답 {ASKED}개 중, 몇 mg인지 적은 답은 {WITH_MG}개</h2>
         <div className="tally" aria-hidden="true">{Array.from({ length: ASKED }, (_, i) => <i key={i} className={i < WITH_MG ? "on" : undefined} />)}</div>

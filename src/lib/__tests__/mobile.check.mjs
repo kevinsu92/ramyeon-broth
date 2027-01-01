@@ -214,7 +214,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   });
   await page.waitForTimeout(200);
   check(await onBroth(), `${at} 파 고리 아래 국물`);
-  check((await page.locator(".foot .rest").count()) === 0 && (await page.locator(".stayed p").count()) === 4 && (await page.locator(".stayed a.more").count()) === 1 && (await page.locator(".foot .text, .foot .main").count()) === 3, `${at} 결과 글은 이름, 한 주 전, 견줌, 한계, 링크와 단추 셋`);
+  check((await page.locator(".foot .rest").count()) === 0 && (await page.locator(".stayed p").count()) === 5 && (await page.locator(".stayed a.more").count()) === 1 && (await page.locator(".foot .text, .foot .main").count()) === 3, `${at} 결과 글은 이름, 한 주 전, 견줌, 할 일, 한계, 링크와 단추 셋`);
   await layout("pieces-four");
   await fits("pieces-four");
   await page.getByRole("button", { name: "가족에게 보내기" }).click();

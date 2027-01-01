@@ -16,7 +16,7 @@ import { beforeLine, changed, resultLine, type Kept } from "@/lib/weekly";
 import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who } from "@/lib/broth";
 
 /** got 은 정적 판에서 API 로 받은 날. 출처 줄에만 붙인다 */
-export interface Proof { line: string; url: string; week: string; got: string; leave: { diet: number; spicy: number } }
+export interface Proof { line: string; url: string; week: string; got: string; leave: { diet: number; spicy: number }; same: { hit: number; total: number; span: string; kcal: number; lowKcal: number; mg: number } | null }
 
 export interface Bowlful {
   slug: string;
@@ -360,7 +360,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         silent.forEach((p, order) => s.away.set(p, ease(k * 2 - order * 0.15)));
         if (k > 0.02) {
           write(bigNum.current, n(eatMg(item.sodiumMg, item.share, 1 - k / 2)));
-          write(bigWhat.current, k > 0.98 ? "국물 절반을 두고 가면" : "따라 보는 중");
+          write(bigWhat.current, k === 1 ? "국물 절반을 두고 가면" : "따라 보는 중");
           gauge(eatMg(item.sodiumMg, item.share, 1 - k / 2));
           paint();
         } else { rest(); if (ms < 3100) paint(); }
@@ -576,7 +576,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         {phase === "first" && (
           <>
             <h1><span className="sr">{item.name} </span>{!item.soup ? <>두고 갈<br />국물이 없어요.</> : news?.moved ? <>그새 남는<br />AI가 바뀌었어요.</> : last == null ? <>국물,<br />두고 갈래요?</> : halOf(last) > 9 ? <>지난번엔 거의 다<br />두고 갔어요.</> : <>지난번엔<br />{halOf(last)}할 두고 갔어요.</>}</h1>
-            <p className="proof proof-source">{own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={`/ramen/${news.id}`}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} />{item.soup && proof.leave.diet > proof.leave.spicy && <a className="unsaid" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">국물 덜라는 AI, 저칼로리 라면엔 {proof.leave.diet}곳, 매운 라면엔 {proof.leave.spicy}곳</a>}</>}</p>
+            <p className="proof proof-source">{own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={`/ramen/${news.id}`}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} />{proof.same && !news ? <a className="unsaid same" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer"><span>저칼로리 AI 답 {proof.same.total}개 중 {proof.same.hit}개가 신라면건면</span><span>{proof.same.kcal}→{proof.same.lowKcal}kcal, 나트륨 {proof.same.mg.toLocaleString("ko-KR")}mg 그대로 <small>{proof.same.span}</small></span></a> : item.soup && proof.leave.diet > proof.leave.spicy && <a className="unsaid" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">국물 덜라는 AI, 저칼로리 라면엔 {proof.leave.diet}곳, 매운 라면엔 {proof.leave.spicy}곳</a>}</>}</p>
             {item.soup && friend && friendItem && <p className="fine waiting">{WHO[friend.who]}에게 온 그릇이 기다려요. 국물을 두고 가면 짠 해요.</p>}
             <div className="num">
               <div className="numhead"><p><span ref={bigWhat}>{item.soup ? "다 마시면 나트륨" : "한 개 나트륨"}</span></p><Daily mg={item.sodiumMg} daily={daily} fill={bar} /></div>
@@ -636,6 +636,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
                 ) : (
                   <p className="fine swap">{`${halOf(bowl.remain)}할 두고 가니 나트륨은 약 ${n(eat)}mg 드시게 돼요.`}{bowlful.auto && " 이번 주 답은 규칙으로만 골랐어요."}</p>
                 )}
+                <p className="todo">남은 국물은 지금 버리면 끝이에요.</p>
                 <p className="fine context"><span className="sr">이 라면 하나를 물은 답이 아니라 </span>{bowlful.spicy ? "추천만 물은 " : ""}{bowlful.ask} 질문의 답이에요. <a href={genrankQuestionUrl(bowlful.slug)} rel="noreferrer">GenRank.com 원문</a></p>
                 {bowlful.other && !friend && <Link className="more" href={`/ramen/${bowlful.other.id}`}>{bowlful.other.ask} 답에선 {countWord(bowlful.other.count)} 곳</Link>}
               </div>

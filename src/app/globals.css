@@ -20,7 +20,7 @@ h1{font-size:44px;line-height:1.12;letter-spacing:-.045em;font-weight:800}
 .pick details summary::-webkit-details-marker{display:none}
 .doc details{margin-top:20px;border-top:1px solid #1d242133}
 .doc summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}
-details nav{position:absolute;z-index:3;left:12px;right:12px;top:80px;max-height:min(70svh,600px);overflow:auto;background:var(--bowl);color:var(--ink);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:0 14px}
+details nav{position:absolute;z-index:3;left:12px;right:12px;top:80px;bottom:12px;overflow:auto;background:var(--bowl);color:var(--ink);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:0 14px}
 details nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid #1d242133;text-decoration:none;font-weight:700}
 details nav a[aria-current]{color:var(--broth)}
 details nav small{font-weight:400;font-size:13px;text-align:right}
@@ -100,7 +100,7 @@ a.text{display:flex;align-items:center;justify-content:center;text-align:center}
 .doc>p>a:only-child,.doc h2 a,.doc section>p>a:only-child{display:inline-block;padding:10px 0}
 .doc li a{display:inline-block;padding:10px 0}
 .page .second{max-width:240px}
-@media (max-height:700px){.stage.meet h1.clinked{font-size:68px}.clink{width:calc(100% + 40px);margin:auto -20px 0}h1{font-size:34px}.layer{padding:6px 20px 14px}.proof{font-size:13px;margin-top:6px;line-height:1.4}.foot .row{margin-top:4px}.foot .row .text{font-size:14px;padding:0 2px}.why{margin-top:6px;font-size:15px}.num strong{font-size:60px}.live strong{font-size:60px}.main,.second{min-height:48px;margin-top:8px;font-size:18px}.fine{margin-top:2px}.saltbowl{max-height:34svh;margin-top:6px}details nav{top:72px;max-height:408px}.stayed h1{font-size:26px}.stayed p,.stayed .names{margin-top:2px;line-height:1.35}.stayed .names{font-size:19px}.stayed .fine{font-size:13px}.stayed .swap{font-size:13px;margin-top:6px}.stayed .context{margin-top:6px}.stage.stop .foot{padding-top:4px}.num .fine{font-size:13px;line-height:1.4}.num strong+.fine{margin-top:6px}}
+@media (max-height:700px){.stage.meet h1.clinked{font-size:68px}.clink{width:calc(100% + 40px);margin:auto -20px 0}h1{font-size:34px}.layer{padding:6px 20px 14px}.proof{font-size:13px;margin-top:6px;line-height:1.4}.foot .row{margin-top:4px}.foot .row .text{font-size:14px;padding:0 2px}.why{margin-top:6px;font-size:15px}.num strong{font-size:60px}.live strong{font-size:60px}.main,.second{min-height:48px;margin-top:8px;font-size:18px}.fine{margin-top:2px}.saltbowl{max-height:34svh;margin-top:6px}details nav{top:72px}.stayed h1{font-size:26px}.stayed p,.stayed .names{margin-top:2px;line-height:1.35}.stayed .names{font-size:19px}.stayed .fine{font-size:13px}.stayed .swap{font-size:13px;margin-top:6px}.stayed .context{margin-top:6px}.stage.stop .foot{padding-top:4px}.num .fine{font-size:13px;line-height:1.4}.num strong+.fine{margin-top:6px}}
 @media (max-height:700px){.stage.received .saltbowl{max-height:28svh}}
 h1[tabindex]:focus{outline:none}
 /* 가로로 눕힌 폰: 한 화면에 눌러 담으면 글이 국물에 겹친다. 세로 화면 높이를 지키고 밀어서 본다 */
@@ -172,7 +172,7 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .weeks i.none{border:0;width:8px;height:2px;background:#1d242155}
 .doc .bars{font-size:14px}
 .doc .bars>div{grid-template-columns:104px 1fr 56px}
-@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.doc .chips .on i,.tally i.on,.weeks i.on{animation:pop both;animation-timeline:view();animation-range:entry 20% entry 120%}}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.doc .chips .on i,.tally i.on,.weeks i.on{animation:settle both;animation-timeline:view();animation-range:entry 20% entry 120%}@keyframes settle{from{transform:scale(.55)}}}}
 .doc .fact h2{font-size:18px;margin-bottom:10px}
 .doc details section{margin-top:18px}
 .stage .context a{display:inline-block;padding:12px 0;margin:-12px 0;color:inherit}
@@ -184,3 +184,10 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .doc .brand{display:flex;align-items:center;min-height:44px;font-size:13px}
 .doc.page ul{padding-left:0;list-style:none}
 .doc.page li{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.proof .unsaid.same{flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.35}.same small{font-weight:400;font-size:11px;white-space:nowrap}
+.doc ul.asked{padding-left:0}
+/* 키가 큰 화면에서는 결과 글을 키워 국물 위의 빈자리를 줄인다 */
+@media (min-height:760px){.stayed h1{font-size:40px}.stayed .names{font-size:28px;margin-top:14px}.stayed .bars{gap:14px;margin-top:28px;font-size:14px}.stayed .bars i{height:24px}.stayed .context{margin-top:24px}}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.twins figure{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center}.twins .saltbowl{width:100%;height:auto;aspect-ratio:1;margin:0}.twins .shake{width:100%}.twins figcaption{display:flex;flex-direction:column;align-items:center;font-size:13px}.twins figcaption b{font-size:16px}.twins a{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:14px}
+.stayed .todo{margin-top:12px;font-weight:800;font-size:15px}
+@media (max-height:700px){.stayed .todo{margin-top:6px;font-size:13px}}
