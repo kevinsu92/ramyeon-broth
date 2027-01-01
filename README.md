@@ -77,7 +77,7 @@ Vercel 에서는 공유 그림과 `/llms.txt` 에 적는 주소를 배포 환경
 | 어디까지 남기면 되나 | 따르는 동안 "여기까지가 절반" 점선이 있고 넘으면 "절반 넘게 뒀어요"로 바뀝니다 |
 | 지금 멈추면 먹는 양 | 바뀐 자리의 숫자만 굴러 올라옵니다 |
 
-첫 화면 아래 근거도 글 대신 그림입니다(`src/components/Evidence.tsx`). AI 여섯 곳은 파 고리, 열량과 나트륨을 적은 답 24개는 네모 24칸, 국물 남기기와 라면 바꾸기는 막대 둘, 네 주의 변화는 AI와 주를 맞댄 점 표로 보여 줍니다.
+첫 화면 아래 근거도 글 대신 그림입니다(`src/components/Evidence.tsx`). AI 여섯 곳은 파 고리, 열량과 나트륨을 적은 답 24개는 네모 24칸, 국물 남기기와 라면 바꾸기는 막대 둘, AI별, 주별 점 표는 "AI별, 주별로 보기"에 접어 두어 첫 화면 아래에는 찾은 사실이 먼저 보입니다. 열량·나트륨 네모와 두 막대 아래에도 GenRank.com 질문 원문 링크와 측정 주가 붙습니다.
 
 덜어낸 문장은 화면 낭독기와 검색이 읽도록 HTML 에 남겼습니다.
 
@@ -117,7 +117,7 @@ Vercel 에서는 공유 그림과 `/llms.txt` 에 적는 주소를 배포 환경
 | "매운 라면 답에서 AI 6곳 중 2곳이 불렀어요." | https://www.genrank.com/ko-kr/q/food-instant-best-spicy-ramen |
 | "저칼로리 라면 답에서 AI 6곳 중 3곳이 불렀어요." | https://www.genrank.com/ko-kr/q/food-instant-best-diet-meal |
 
-원문 링크는 첫 화면과 기울이는 중의 출처, "바꾸기" 목록 맨 위, 받은 그릇의 mg 문장, 첫 화면 아래 "같은 질문인데 주마다 답이 바뀌어요" 표 아래에도 있습니다.
+원문 링크는 첫 화면과 기울이는 중의 출처, "바꾸기" 목록 맨 위, 받은 그릇의 mg 문장, 두고 간 화면의 "GenRank.com 원문", 첫 화면 아래 수치 곁에도 있습니다.
 
 - 서버에서 `GET /questions/{slug}/results?language=ko` 를 부릅니다. 질문은 `food-instant-best-spicy-ramen`, `food-instant-best-diet-meal` 입니다.
 - 파 조각이 몇 개인지와 이름, 어느 조각이 남는지는 `/questions/{slug}/results` 의 답 글로 정합니다(`src/lib/picks.ts` 의 `toAsked`).

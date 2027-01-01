@@ -172,3 +172,5 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .doc .bars>div{grid-template-columns:104px 1fr 56px}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.doc .chips .on i,.tally i.on,.weeks i.on{animation:pop both;animation-timeline:view();animation-range:entry 20% entry 120%}}}
 .doc .fact h2{font-size:18px;margin-bottom:10px}
+.doc details section{margin-top:18px}
+.stage .context a{display:inline-block;padding:12px 0;margin:-12px 0;color:inherit}

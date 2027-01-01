@@ -54,9 +54,22 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
             <div className="tally" aria-hidden="true">{Array.from({ length: total.answers }, (_, i) => <i key={i} className={i < k ? "on" : undefined} />)}</div>
           </figure>
         ))}
-        <p className="cite">저칼로리 라면 질문, {span}</p>
+        <p className="cite"><a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {span} 측정</p>
       </section>
 
+      {swap && swap.less > 0 && half > swap.less && (
+        <section>
+          <h2>라면을 바꾸는 것보다 국물을 남기는 게 커요</h2>
+          <Bars left={half} swap={swap.less} labels={["국물 절반 남기기", "라면 바꾸기"]} />
+          <p className="sr">{ramen.name} 국물을 절반 남기면 약 {n(half)}mg, AI가 부른 저칼로리 국물 봉지라면으로 바꾸면 많아야 {n(swap.less)}mg 줄어요.</p>
+          <p className="cite"><a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {span} 측정, 나트륨은 식약처 값</p>
+        </section>
+      )}
+
+      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><h2>{f.line}</h2><p>{f.decision}</p><p className="cite">{f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></section>)}
+
+      <details>
+        <summary>AI별, 주별로 보기</summary>
       <section>
         <h2>{ramen.name}, 어느 AI가 불렀을까</h2>
         {called.length ? called.map((c) => (
@@ -67,16 +80,6 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
           </figure>
         )) : <p>{shortWeek(data.latest)}에는 두 질문 어느 답에도 이 라면이 없었어요.</p>}
       </section>
-
-      {swap && swap.less > 0 && half > swap.less && (
-        <section>
-          <h2>라면을 바꾸는 것보다 국물을 남기는 게 커요</h2>
-          <Bars left={half} swap={swap.less} labels={["국물 절반 남기기", "라면 바꾸기"]} />
-          <p className="sr">{ramen.name} 국물을 절반 남기면 약 {n(half)}mg, AI가 부른 저칼로리 국물 봉지라면으로 바꾸면 많아야 {n(swap.less)}mg 줄어요.</p>
-        </section>
-      )}
-
-      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><h2>{f.line}</h2><p>{f.decision}</p><p className="cite">{f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></section>)}
 
       {trend.length > 0 && (
         <section>
@@ -97,6 +100,8 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
           ))}
         </section>
       )}
+
+      </details>
 
       <details>
         <summary>이렇게 세었고, 이런 한계가 있어요</summary>

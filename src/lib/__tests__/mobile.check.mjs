@@ -28,7 +28,7 @@ check(/Sitemap: .+\/sitemap\.xml/.test(robots), "robots.txt");
 const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
 check(/\/ramen\/buldak\/?</.test(map) && /\/ramen\/shin-gunmyun\/?</.test(map) && !/\/ramen\/shin\/?</.test(map), "sitemap");
 const home = await (await fetch(BASE + "/")).text();
-check(/rel="canonical"/.test(home) && /og:site_name/.test(home) && home.replaceAll("<!-- -->", "").includes("폰을 기울여 따르면 덜 먹은 나트륨을 어림해요.") && home.replaceAll("<!-- -->", "").includes("바꾸면 많아야 250mg 줄어요."), "첫 화면 canonical, og, 글");
+check(/rel="canonical"/.test(home) && /og:site_name/.test(home) && home.replaceAll("<!-- -->", "").includes("폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요.") && home.replaceAll("<!-- -->", "").includes("바꾸면 많아야 250mg 줄어요."), "첫 화면 canonical, og, 글");
 check(/<h1><span class="sr">신라면 더레드(<!-- -->)? /.test(await (await fetch(`${BASE}/ramen/shin-red`)).text()), "라면 쪽 h1 에 이름");
 check(ics.ok && (await ics.text()).includes("DTSTART:20261231T080000"), "달력");
 check((await fetch(`${BASE}/ics/x.ics`)).status === 404, "달력 날짜 거절");
