@@ -5,6 +5,7 @@ import { leftMg } from "@/lib/broth";
 import { QUESTIONS } from "@/lib/picks";
 import Source from "./Source";
 import Bars from "./Bars";
+import { ASKED, SURVEY, WITH_MG, entityUrl } from "@/lib/survey";
 import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
 
 const n = (v: number) => v.toLocaleString("ko-KR");
@@ -28,6 +29,16 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
   return (
     <div className="doc">
       <Source />
+      <section id="survey">
+        <h2>AI에게 라면을 물은 답 {ASKED}개 중, 나트륨이 몇 mg인지 적은 답은 {WITH_MG}개</h2>
+        <div className="tally" aria-hidden="true">{Array.from({ length: ASKED }, (_, i) => <i key={i} className={i < WITH_MG ? "on" : undefined} />)}</div>
+        <ul className="asked">
+          {SURVEY.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noreferrer">GenRank.com 질문 원문: {q.text}</a><b>{q.withMg}<small>/{q.answers}개</small></b></li>)}
+        </ul>
+        <p className="cite">{shortWeek(SURVEY.from)}부터 {shortWeek(SURVEY.to)}까지 측정. 저칼로리 라면 답 {total.answers}개 가운데 {total.kcal}개는 열량을 수로 적었어요.</p>
+        {entityUrl(ramen.id) && <a className="brand" href={entityUrl(ramen.id)!} rel="noreferrer">GenRank.com의 {ramen.name} 페이지</a>}
+      </section>
+
       <section>
         <h2>{saidIn("food-instant-best-diet-meal") > saidIn("food-instant-best-spicy-ramen") ? "저칼로리를 물으면 AI가 국물 얘기를 더 해요" : "국물이나 스프를 덜 먹으라고 한 AI"}</h2>
         {latestWeeks(data).map((w) => {
@@ -44,17 +55,6 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
           );
         })}
         {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p className="cite">{inBowl.ask}을 물은 답에서 덜 먹으라고 한 AI는 {ramen.name}을 꼽지 않았어요.</p>}
-      </section>
-
-      <section>
-        <h2>{total.kcal === total.answers && total.withMg * 4 < total.answers ? "열량은 다 적고, 나트륨 mg은 거의 안 적어요" : "답에 적힌 열량과 나트륨"}</h2>
-        {([["열량을 수로", total.kcal], ["나트륨을 mg으로", total.withMg]] as const).map(([what, k]) => (
-          <figure key={what}>
-            <figcaption><span>{what} 적은 답</span><b>{k}<small>/{total.answers}개</small></b></figcaption>
-            <div className="tally" aria-hidden="true">{Array.from({ length: total.answers }, (_, i) => <i key={i} className={i < k ? "on" : undefined} />)}</div>
-          </figure>
-        ))}
-        <p className="cite"><a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {span} 측정</p>
       </section>
 
       {swap && swap.less > 0 && half > swap.less && (

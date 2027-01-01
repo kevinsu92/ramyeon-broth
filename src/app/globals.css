@@ -174,3 +174,9 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .doc .fact h2{font-size:18px;margin-bottom:10px}
 .doc details section{margin-top:18px}
 .stage .context a{display:inline-block;padding:12px 0;margin:-12px 0;color:inherit}
+.proof .unsaid{display:flex;align-items:center;min-height:44px;margin:-8px 0 -12px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.asked{list-style:none;padding:0;margin:14px 0 8px}
+.asked li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;font-size:13px}
+.asked b{white-space:nowrap;font-size:18px}
+.asked small{display:inline;font-size:12px}
+.doc .brand{display:flex;align-items:center;min-height:44px;font-size:13px}

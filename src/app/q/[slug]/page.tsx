@@ -2,6 +2,7 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumb, questionPage } from "@/lib/geo";
 import { siteUrl } from "@/lib/site";
 import Source from "@/components/Source";
+import { entityUrl } from "@/lib/survey";
 import Kitchen from "@/components/Kitchen";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export default async function Page({ params }: Props) {
             <ul>
               {a.names.map((name) => {
                 const r = RAMEN.find((x) => new RegExp(x.match).test(name));
-                return <li key={name}>{r ? <Link href={`/ramen/${r.id}`}>{name} (나트륨 {r.sodiumMg.toLocaleString("ko-KR")}mg)</Link> : name}</li>;
+                return <li key={name}>{r ? <Link href={`/ramen/${r.id}`}>{name} (나트륨 {r.sodiumMg.toLocaleString("ko-KR")}mg)</Link> : name}{r && entityUrl(r.id) && <> <a href={entityUrl(r.id)!} rel="noreferrer">GenRank.com</a></>}</li>;
               })}
             </ul>
           )}

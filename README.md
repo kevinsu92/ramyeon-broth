@@ -23,6 +23,10 @@
 | `GET /questions/food-instant-best-spicy-ramen/results?language=ko` | 파 조각의 AI, 부른 AI 수, 남는 AI, `/q/`, `/new` | `src/lib/genrank-api.ts`, `scripts/build-pages.mjs` |
 | `GET /questions/food-instant-best-diet-meal/results?language=ko` | 위와 같음, 열량과 나트륨을 적은 답의 수 | 같은 파일 |
 
+## 라면 질문 세 개, 네 주의 답 72개
+
+"라면"을 물은 질문 세 개(매운 라면, 저칼로리 라면, 가장 맛있는 라면과 간편식)의 2026년 12월 6일 주부터 27일 주까지 답 72개 가운데 나트륨이 몇 mg인지 적은 답은 4개였습니다. `scripts/survey.mjs` 가 `/questions/{slug}/results?week=` 를 불러 수만 `data/survey.json` 에 씁니다. 판정은 앱과 같은 `saysMg`(`src/lib/picks.ts`)입니다. 라면 41개는 `data/entities.json` 으로 GenRank.com 항목(`/ko-kr/e/`)에 연결합니다.
+
 ## 실행
 
 ```bash
