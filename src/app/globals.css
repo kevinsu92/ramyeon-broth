@@ -182,3 +182,5 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .asked b{white-space:nowrap;font-size:18px}
 .asked small{display:inline;font-size:12px}
 .doc .brand{display:flex;align-items:center;min-height:44px;font-size:13px}
+.doc.page ul{padding-left:0;list-style:none}
+.doc.page li{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}

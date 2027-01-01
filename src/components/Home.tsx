@@ -1,7 +1,7 @@
 import Evidence from "./Evidence";
 import Stage, { type Bowlful, type Choice, type Proof } from "./Stage";
 import { dayText, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
-import { DAILY_MG, findRamen, keptWeeks, loadWeeks, ordered, otherBowl, piecesOf, proofOf, shareOf, swapOf } from "@/lib/ramen";
+import { DAILY_MG, findRamen, keptWeeks, latestWeeks, loadWeeks, ordered, otherBowl, piecesOf, proofOf, shareOf, swapOf } from "@/lib/ramen";
 
 export default async function Home({ id }: { id: string }) {
   const data = await loadWeeks();
@@ -10,7 +10,8 @@ export default async function Home({ id }: { id: string }) {
     return { id: r.id, name: r.name, sodiumMg: r.sodiumMg, soup: r.soup, ask: bowl?.ask ?? null, mg: bowl?.mg ?? null, swap: swapOf(r, data), calls: count, url: bowl ? genrankQuestionUrl(bowl.slug) : null, ...shareOf(r) };
   });
   const p = proofOf(findRamen(id)!, data);
-  const proof: Proof = { line: p.line, url: genrankQuestionUrl(p.slug), week: shortWeek(data.latest) + (data.note ? " (저장해 둔 값)" : ""), got: data.fetched ? `, ${dayText(data.fetched)} API 수신` : "" };
+  const saidIn = (slug: string) => latestWeeks(data).find((w) => w.slug === slug)?.answers.filter((a) => a.leave).length ?? 0;
+  const proof: Proof = { line: p.line, url: genrankQuestionUrl(p.slug), week: shortWeek(data.latest) + (data.note ? " (저장해 둔 값)" : ""), got: data.fetched ? `, ${dayText(data.fetched)} API 수신` : "", leave: { diet: saidIn("food-instant-best-diet-meal"), spicy: saidIn("food-instant-best-spicy-ramen") } };
   const inBowl = piecesOf(findRamen(id)!, data);
   const bowlful: Bowlful | null = inBowl && { ...inBowl, other: otherBowl(inBowl.slug, data) };
   const weekly = keptWeeks(data).filter((w) => w.length).map((w) => ({ now: w.at(-1)!, before: w.at(-2) ?? null }));

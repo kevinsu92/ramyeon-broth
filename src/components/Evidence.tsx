@@ -30,7 +30,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
     <div className="doc">
       <Source />
       <section id="survey">
-        <h2>AI에게 라면을 물은 답 {ASKED}개 중, 나트륨이 몇 mg인지 적은 답은 {WITH_MG}개</h2>
+        <h2>나트륨은 묻지 않고 라면 추천을 물은 답 {ASKED}개 중, 몇 mg인지 적은 답은 {WITH_MG}개</h2>
         <div className="tally" aria-hidden="true">{Array.from({ length: ASKED }, (_, i) => <i key={i} className={i < WITH_MG ? "on" : undefined} />)}</div>
         <ul className="asked">
           {SURVEY.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noreferrer">GenRank.com 질문 원문: {q.text}</a><b>{q.withMg}<small>/{q.answers}개</small></b></li>)}
@@ -55,7 +55,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
             </figure>
           );
         })}
-        {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p className="cite">{inBowl.ask}을 물은 답에서 덜 먹으라고 한 AI는 {ramen.name}을 꼽지 않았어요.</p>}
+        {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p className="cite">{inBowl.ask}을 물은 답에서 덜 먹으라고 한 AI는 {ramen.name}을 꼽지 않았어요. <a href={genrankQuestionUrl(inBowl.slug)} rel="noreferrer">GenRank.com 원문</a></p>}
       </section>
 
       {swap && swap.less > 0 && half > swap.less && (

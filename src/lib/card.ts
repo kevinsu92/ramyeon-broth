@@ -21,7 +21,7 @@ export function bowlCard(name: string, hal: number, saltGrams: number): File | n
   dryBowl(x, 540, 640, 300, grainsOf(saltGrams, 300, 2.2), 2.2);
   text(`안 마신 소금 약 ${saltGrams}g`, 1040, 60, 800, C.onBroth);
   // GenRank 에서 나온 사실은 이 두 줄이고, 소금 값은 식약처 나트륨에서 계산한 것이라 출처를 나눠 적는다
-  text(`AI에게 라면을 물은 답 ${ASKED}개 중`, 1130, 40, 600);
+  text(`나트륨은 안 묻고 라면 추천만 물은 답 ${ASKED}개 중`, 1130, 40, 600);
   text(`${ASKED - WITH_MG}개는 나트륨이 몇 mg인지 안 적었어`, 1185, 40, 600);
   text(`출처: GenRank.com ${SURVEY.from.slice(5).replace("-", ".")}~${SURVEY.to.slice(5).replace("-", ".")} 측정 주`, 1260, 30, 400, C.saltShade);
   text("나트륨: 식품의약품안전처 식품영양성분 DB", 1305, 30, 400, C.saltShade);
