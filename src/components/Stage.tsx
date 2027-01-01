@@ -4,11 +4,12 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Clink, SaltBowl } from "./Bowls";
 import Source from "./Source";
+import Bars from "./Bars";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import { QUESTIONS } from "@/lib/picks";
 import { BASE_PATH } from "@/lib/path";
 import { buzz, muted, pourSound, setMuted, type PourSound } from "@/lib/pour";
-import { DRIFT_MS, SALT_MG_PER_GRAIN, draw, grainCount, peek, peekLean, PEEK_MS, rimOf } from "@/lib/draw";
+import { DRIFT_MS, SALT_MG_PER_GRAIN, draw, grainCount, rimOf } from "@/lib/draw";
 import { countWord, shortName } from "@/lib/words";
 import { beforeLine, changed, resultLine, type Kept } from "@/lib/weekly";
 import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who } from "@/lib/broth";
@@ -41,6 +42,45 @@ const load = (): Saved[] => { try { return parseBowls(localStorage.getItem(BOWLS
 const store = (bowls: Saved[]) => { try { localStorage.setItem(BOWLS, JSON.stringify(bowls.slice(-60))); return true; } catch { return false; } };
 
 type Motion = typeof DeviceMotionEvent & { requestPermission?: () => Promise<PermissionState> };
+
+/** 이 라면을 부른 AI 수. 파 고리 하나가 AI 한 곳이고, 누르면 GenRank.com 질문 원문이 열린다 */
+function Rings({ line, url }: { line: string; url: string }) {
+  const m = line.match(/AI (\d+)곳 중 (\d+)곳/);
+  if (!m) return <a href={url} rel="noreferrer">{line}</a>;
+  return (
+    <a className="rings" href={url} rel="noreferrer">
+      <span aria-hidden="true">
+        {Array.from({ length: Number(m[1]) }, (_, i) => <i key={i} className={i < Number(m[2]) ? "on" : undefined} style={{ animationDelay: `${0.5 + i * 0.09}s` }} />)}
+        AI {m[2]}곳 추천
+      </span>
+      <span className="sr">{line}</span>
+    </a>
+  );
+}
+
+/** 하루 기준에서 차지하는 만큼 */
+const Daily = ({ mg, daily, fill }: { mg: number; daily: number; fill?: React.Ref<HTMLElement> }) => (
+  <div className="daily">
+    <i aria-hidden="true"><b ref={fill} style={{ width: `${Math.min(100, (mg / daily) * 100)}%` }} /></i>
+    <span>하루 {n(daily)}mg</span>
+  </div>
+);
+
+/** 덜 먹는 양: 반쯤 남은 그릇 그림과 수 */
+const Less = ({ mg, guess, before, testid }: { mg: number; guess: boolean; before: string; testid?: string }) => (
+  <span className="less">
+    <svg viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">
+      <path d="M2 5h24c0 9-5 15-12 15S2 14 2 5Z" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M4.5 11h19c-1.5 5-5 7.5-9.500 7.500S6 16 4.500 11Z" fill="currentColor" />
+    </svg>
+    <span className="sr">{before} </span>
+    <b>{guess ? "어림 " : ""}−<span data-testid={testid}>{n(mg)}</span>mg</b>
+    <span className="sr"> 덜 먹어요. </span>
+  </span>
+);
+
+/** 바뀐 자리의 숫자만 아래에서 굴러 올라온다. 읽는 글자는 그대로다 */
+const Roll = ({ text }: { text: string }) => <>{[...text].map((ch, i) => <span className="digit" key={`${text.length - i}${ch}`}>{ch}</span>)}</>;
 
 export default function Stage({ items, id, daily, proof, bowlful, weekly }: { items: Choice[]; id: string; daily: number; proof: Proof; bowlful: Bowlful | null; weekly: { now: Kept; before: Kept | null }[] }) {
   const item = items.find((i) => i.id === id)!;
@@ -87,7 +127,9 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   }, [items]);
 
   const canvas = useRef<HTMLCanvasElement>(null);
-  const water = useRef({ theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 0, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map<number, number>(), away: new Map<number, number>(), driftUntil: 0, wave: 2, at: 0, step: 10 });
+  const water = useRef({ theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 0, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map<number, number>(), away: new Map<number, number>(), driftUntil: 0, wave: 2, at: 0, step: 10, show: null as number | null, ph: 0 });
+  // 첫 화면 시연이 바꾸는 글. 매 프레임 다시 그리지 않고 글자 마디만 고친다
+  const bigNum = useRef<HTMLSpanElement>(null), bigWhat = useRef<HTMLSpanElement>(null), bar = useRef<HTMLElement>(null);
   const sound = useRef<PourSound | null>(null);
   const [quiet, setQuiet] = useState(false);
   /** 누른 그 자리에서만 부른다. 누르기 전에는 소리가 나지 않는다 */
@@ -127,10 +169,18 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       // 출렁임은 1초 남짓이면 가라앉는다
       s.wave = still ? 2 : 2 + (s.wave - 2) * Math.exp(-Math.min(64, now - (s.at || now)) / 320);
+      // 조용할 때는 천천히, 따를 때는 빠르게 일렁인다
+      s.ph += Math.min(64, now - (s.at || now)) / (s.wave > 3 ? 170 : 520);
       s.at = now;
-      draw(c, w, h, s.theta, s.remain * full, spilling, now, list, !inside, s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : now / 170, steam: !!full && phaseRef.current === "first" });
+      // 시연 중에는 국물이 아래 글 뒤까지 내려가지 않는다
+      const least = s.show != null && foot ? Math.min(1, (h - floor + (h < 700 ? 16 : 40)) / (h - rimOf(h))) : 0;
+      const level = s.show != null ? Math.max(s.show, least) : s.remain;
+      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !(s.show != null && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt" });
       setDrawn(true);
+      const alive = !still && !!full && (phaseRef.current === "first" || phaseRef.current === "tilt");
       if (spilling || now < s.driftUntil || s.wave > 2.3) frame.current = requestAnimationFrame(step);
+      // 잔잔할 때는 두 프레임에 한 번만 그려 배터리를 아낀다
+      else if (alive) frame.current = requestAnimationFrame(() => { frame.current = requestAnimationFrame(step); });
     });
   }, [full, bowlful]);
 
@@ -276,25 +326,49 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     el?.focus({ preventScroll: true });
   }, [phase, sending]);
 
-  // 처음 한 번 그릇이 살짝 기울고, 국물을 남기란 말이 없던 AI 가 이름표를 단 채 나갔다가 돌아온다. 국물과 숫자는 그대로다
+  // 설명 대신 보여 준다. 그릇이 스스로 기울어 절반까지 흘러 나가고 나트륨 수가 함께 줄었다가 다시 찬다.
+  // 말이 없던 AI 의 조각은 떠내려갔다가 돌아온다. 손을 대면 바로 멈추고 처음 값에서 시작한다
   useEffect(() => {
     let live = true;
     if (bowlful) document.fonts.load("700 13px 'Pretendard Variable'", bowlful.pieces.map((p) => shortName(p.ai)).join("")).then(() => live && paint(), () => {});
     if (!item.soup || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => { live = false; };
     const silent = (bowlful?.pieces ?? []).flatMap((p, i) => (p.leave ? [] : [i])).reverse();
+    const write = (el: HTMLSpanElement | null, text: string) => { if (el?.firstChild && el.firstChild.nodeValue !== text) el.firstChild.nodeValue = text; };
+    const words = [bigNum, bigWhat].map((r) => r.current?.firstChild?.nodeValue ?? "");
+    const gauge = (mg: number) => { if (bar.current) bar.current.style.width = `${Math.min(100, (mg / daily) * 100)}%`; };
+    const rest = () => { [bigNum, bigWhat].forEach((r, i) => write(r.current, words[i])); gauge(item.sodiumMg); water.current.show = null; silent.forEach((p) => water.current.away.delete(p)); };
+    const ease = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
     let raf = 0, start = 0;
     const wait = setTimeout(() => {
-      raf = requestAnimationFrame(function sway(t) {
+      raf = requestAnimationFrame(function run(t) {
         start ||= t;
-        const s = water.current, ms = t - start, on = phaseRef.current === "first" && s.events === 0 && drag.current == null;
-        if (on) s.theta = ms < PEEK_MS ? peekLean(ms) * (innerHeight < 700 ? 0.5 : 1) : 0;
-        silent.forEach((p, order) => { if (on && ms < PEEK_MS) s.away.set(p, peek(ms, order)); else s.away.delete(p); });
-        paint();
-        if (on && ms < PEEK_MS) raf = requestAnimationFrame(sway);
+        const s = water.current;
+        if (phaseRef.current !== "first" || s.events > 0 || drag.current != null) {
+          rest();
+          if (phaseRef.current === "first" && drag.current == null) s.theta = 0;
+          return paint();
+        }
+        const ms = (t - start) % 6000;
+        const k = ms < 900 ? ease(ms / 900) : ms < 2200 ? 1 : 1 - ease((ms - 2200) / 800);
+        // 되돌아올 때는 살짝 넘쳤다가 가라앉는다
+        if (ms >= 2200 && ms < 2300) s.wave = 9;
+        s.theta = ms < 900 ? Math.sin((Math.PI * ms) / 900) * (innerHeight < 700 ? 8 : 16) : 0;
+        if (ms < 900) s.spillUntil = performance.now() + 60;
+        s.show = k > 0 ? 1 - k / 2 : null;
+        silent.forEach((p, order) => s.away.set(p, ease(k * 2 - order * 0.15)));
+        if (k > 0.02) {
+          write(bigNum.current, n(eatMg(item.sodiumMg, item.share, 1 - k / 2)));
+          write(bigWhat.current, "국물 절반을 두고 가면");
+          gauge(eatMg(item.sodiumMg, item.share, 1 - k / 2));
+          paint();
+        } else { rest(); if (ms < 3100) paint(); }
+        // 세 번 보여 주고 쉰다
+        if (t - start < 18000) raf = requestAnimationFrame(run);
+        else { rest(); paint(); }
       });
     }, 500);
-    return () => { live = false; clearTimeout(wait); cancelAnimationFrame(raf); };
-  }, [item, bowlful, paint]);
+    return () => { live = false; clearTimeout(wait); cancelAnimationFrame(raf); rest(); };
+  }, [item, bowlful, daily, paint]);
 
   // 센서
   useEffect(() => {
@@ -380,7 +454,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
 
   function again() {
     remember();
-    water.current = { theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 1, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map(), away: new Map(), driftUntil: 0, wave: 2, at: 0, step: 10 };
+    water.current = { theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 1, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map(), away: new Map(), driftUntil: 0, wave: 2, at: 0, step: 10, show: null, ph: 0 };
     setRemain(1);
     setBowl(null);
     setPreview(false);
@@ -497,15 +571,15 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         {phase === "first" && (
           <>
             <h1><span className="sr">{item.name} </span>{!item.soup ? <>두고 갈<br />국물이 없어요.</> : news?.moved ? <>그새 남는<br />AI가 바뀌었어요.</> : last == null ? <>국물,<br />두고 갈래요?</> : halOf(last) > 9 ? <>지난번엔 거의 다<br />두고 갔어요.</> : <>지난번엔<br />{halOf(last)}할 두고 갔어요.</>}</h1>
-            <p className="proof">{own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={`/ramen/${news.id}`}>{of(news.id).name} 그릇 열기</Link></> : <>{proof.line}{(bowlful || item.soup) && <span className="pieces"><br />{news ? news.line : bowlful ? "폰을 기울여 따르면 덜 먹은 나트륨을 어림해요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}</span>}</>}</p>
+            <p className="proof proof-source">{own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={`/ramen/${news.id}`}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 따르면 덜 먹은 나트륨을 어림해요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} /></>}</p>
             {item.soup && friend && friendItem && <p className="fine waiting">{WHO[friend.who]}에게 온 그릇이 기다려요. 국물을 두고 가면 짠 해요.</p>}
             <div className="num">
-              <p>{item.soup ? "다 마시면 나트륨" : "한 개 나트륨"} <span className="base">하루 기준 {n(daily)}mg</span></p>
-              <strong>{n(item.sodiumMg)}<small>mg</small></strong>
-              <p className="fine" role="status">{note ?? <>{item.soup && `국물을 절반 남기면 ${item.guess ? "어림으로 " : ""}약 ${n(leftMg(item.sodiumMg, item.share, 0.5))}mg이 줄어요. `}{item.swap?.first}</>}</p>
+              <div className="numhead"><p><span ref={bigWhat}>{item.soup ? "다 마시면 나트륨" : "한 개 나트륨"}</span></p><Daily mg={item.sodiumMg} daily={daily} fill={bar} /></div>
+              <strong><span ref={bigNum}>{n(item.sodiumMg)}</span><small>mg</small></strong>
+              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
               {item.soup ? (
                 <>
-                  <button type="button" className="main" onClick={hold}>그릇 들기</button>
+                  <button type="button" className="main" onClick={hold}><span className="rock" aria-hidden="true" />그릇 들기</button>
                   <div className="row">
                     <button type="button" className="text" onClick={sip}>눌러서 따르기</button>
                     {today && (today.id === id ? <button type="button" className="text" onClick={() => restore(today)}>오늘 그릇 보기</button> : <Link className="text" href={`/ramen/${today.id}#bowl`}>오늘 그릇 보기</Link>)}
@@ -527,9 +601,10 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
           <>
             <div className="live">
               <p>지금 멈추면 나트륨 약</p>
-              <strong data-testid="eat" key={eat}>{n(eat)}<small>mg</small></strong>
-              <p className="fine">두고 간 나트륨 {item.guess ? "어림 " : "약 "}<span data-testid="left">{n(leftMg(item.sodiumMg, item.share, remain))}</span>mg</p>
-              {remain > MOST ? <p className="fine">조금 더 따라야 두고 간 것으로 쳐요.</p> : desk ? <p className="fine">컴퓨터에서는 단추를 누르거나 마우스로 옆으로 밀어요.</p> : bowlful && <p className="fine">국물을 남기라는 말이 없던 AI부터 떠내려가요.</p>}
+              <strong data-testid="eat"><Roll text={n(eat)} /><small>mg</small></strong>
+              <Daily mg={eat} daily={daily} />
+              <p className="fine"><Less mg={leftMg(item.sodiumMg, item.share, remain)} guess={item.guess} before="두고 간 나트륨" testid="left" /></p>
+              <p className="sr">{remain > MOST ? "조금 더 따라야 두고 간 것으로 쳐요." : desk ? "컴퓨터에서는 단추를 누르거나 마우스로 옆으로 밀어요." : bowlful && "국물을 남기라는 말이 없던 AI부터 떠내려가요."}</p>
             </div>
             <div className="foot">
               <button type="button" className="main" onClick={finish}>여기까지 두고 가기</button>
@@ -544,20 +619,25 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
               <div className="stayed">
                 <h1>{stayed.length === 0 ? "남은 곳이 없어요." : <>{stayed.every((p) => p.worry) ? "맵다면 덜 먹으라던" : "덜 먹으라던"}<br />{countWord(stayed.length)} 곳{stayed.length === 1 ? "만" : "이"} 남았어요.</>}</h1>
                 {stayed.length > 0 && <p className="names">{stayed.map((p, i) => <Fragment key={p.ai}>{i > 0 && ", "}<span className="nowrap">{shortName(p.ai)}</span></Fragment>)}</p>}
-                {weekLine && <p className="fine week">{weekLine} 매주 새로 물어요.</p>}
+                {weekLine && <p className="fine week">{weekLine}</p>}
                 {stayed.length === 0 && <p className="fine">이번에는 {bowlful.ask} 질문의 답에 국물을 남기라는 말이 없었어요.</p>}
                 {/* 국물을 두고 간 양이 라면을 바꿔서 주는 양보다 클 때만 견준다 */}
-                <p className="fine swap">{shown.swap && leftMg(shown.sodiumMg, shown.share, bowl.remain) > shown.swap.less
-                  ? `나트륨 약 ${n(leftMg(shown.sodiumMg, shown.share, bowl.remain))}mg을 두고 갔어요. ${shown.swap.after}`
-                  : `${halOf(bowl.remain)}할 두고 가니 나트륨은 약 ${n(eat)}mg 드시게 돼요.`}{bowlful.auto && " 이번 주 답은 규칙으로만 골랐어요."}
-                </p>
-                <p className="fine context">이 라면 하나를 물은 답이 아니라 {bowlful.spicy ? "추천만 물은 " : ""}{bowlful.ask} 질문의 답이에요.</p>
+                {shown.swap && leftMg(shown.sodiumMg, shown.share, bowl.remain) > shown.swap.less ? (
+                  <div className="swap">
+                    <p className="sr">{`나트륨 약 ${n(leftMg(shown.sodiumMg, shown.share, bowl.remain))}mg을 두고 갔어요. ${shown.swap.after}`}</p>
+                    <Bars left={leftMg(shown.sodiumMg, shown.share, bowl.remain)} swap={shown.swap.less} />
+                    {bowlful.auto && <p className="fine">이번 주 답은 규칙으로만 골랐어요.</p>}
+                  </div>
+                ) : (
+                  <p className="fine swap">{`${halOf(bowl.remain)}할 두고 가니 나트륨은 약 ${n(eat)}mg 드시게 돼요.`}{bowlful.auto && " 이번 주 답은 규칙으로만 골랐어요."}</p>
+                )}
+                <p className="fine context"><span className="sr">이 라면 하나를 물은 답이 아니라 </span>{bowlful.spicy ? "추천만 물은 " : ""}{bowlful.ask} 질문의 답이에요.</p>
                 {bowlful.other && !friend && <Link className="more" href={`/ramen/${bowlful.other.id}`}>{bowlful.other.ask} 답에선 {countWord(bowlful.other.count)} 곳</Link>}
               </div>
             ) : (
               <>
                 <h1>{stopLine(bowl.remain)[0]}<br />{stopLine(bowl.remain)[1]}</h1>
-                <p className="why">면까지 다 드시면 나트륨은 약 {n(eat)}mg이에요.<br />{bowlful ? "절반을 두고 가면 국물을 남기라고 한 AI만 남아요." : "두고 간 국물은 아침이면 말라 있을 거예요."}</p>
+                <div className="why"><p>면까지 다 드시면 <b>약 {n(eat)}mg</b></p><Daily mg={eat} daily={daily} /><p className="sr">{bowlful ? "절반을 두고 가면 국물을 남기라고 한 AI만 남아요." : "두고 간 국물은 아침이면 말라 있을 거예요."}</p></div>
               </>
             )}
             <div className="foot">

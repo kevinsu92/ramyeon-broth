@@ -27,7 +27,7 @@ details nav small{font-weight:400;font-size:13px;text-align:right}
 .num{margin-top:auto;color:var(--cream)}
 .num>p:not(.fine){font-weight:700}
 .stage.dry .num{color:var(--ink)}
-.num strong{display:block;font-size:76px;line-height:1;letter-spacing:-.055em}
+.num strong{display:block;font-size:76px;line-height:1;letter-spacing:-.045em}
 .stage strong small{font-size:28px;letter-spacing:0;margin-left:4px}
 .fine{font-size:14px;font-weight:400;margin-top:6px}
 .fine:empty{display:none}
@@ -63,7 +63,7 @@ a.text{display:flex;align-items:center;justify-content:center;text-align:center}
 .pick .text{width:auto;min-width:56px}
 .live{margin-top:10px}
 .live>p:not(.fine){font-weight:700}
-.live strong{display:block;font-size:80px;line-height:1.05;letter-spacing:-.055em}
+.live strong{display:block;font-size:80px;line-height:1.05;letter-spacing:-.045em}
 .foot{margin-top:auto;padding-top:12px}
 .foot .main{background:var(--ink);color:var(--cream)}
 .foot .second{background:var(--cream);color:var(--ink);border:1px solid #1d242140}
@@ -114,6 +114,61 @@ h1[tabindex]:focus{outline:none}
 .foot .text:active{transform:translateY(2px)}
 .tools{display:flex;gap:4px}.tools .text{width:auto;min-width:56px;margin:0}
 .live strong{transform-origin:left bottom}
-@media (prefers-reduced-motion:no-preference){.live strong{animation:tick .16s ease-out}@keyframes tick{from{transform:scale(1.045)}}.stage.stop h1{animation:put .28s ease-out}@keyframes put{from{opacity:0;transform:translateY(10px)}}}
+@media (prefers-reduced-motion:no-preference){.live .digit{display:inline-block;animation:roll .32s cubic-bezier(.2,.9,.25,1.25)}@keyframes roll{from{opacity:0;transform:translateY(.45em)}}.stage.stop h1{animation:put .28s ease-out}@keyframes put{from{opacity:0;transform:translateY(10px)}}}
 details nav .from{margin:0;padding:10px 0;font-size:13px;border-bottom:1px solid #1d242133}
 details nav .from a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;border:0;text-decoration:underline;font-weight:400}
+/* 시연 글이 바뀌고 기울기 안내가 들어와도 큰 수가 밀리지 않게 두 줄 자리를 잡아 둔다 */
+.num .caption{min-height:2lh}
+.num strong{font-variant-numeric:tabular-nums}
+.main .rock{display:inline-block;width:14px;height:24px;margin-right:12px;border:2.5px solid currentColor;border-radius:4px}
+.bars{display:grid;gap:6px;margin-top:10px;font-size:13px;font-weight:700}
+.bars>div{display:grid;grid-template-columns:88px 1fr 56px;align-items:center;gap:8px}
+.bars i{height:14px;background:#1d242118}
+.bars b{display:block;height:100%;background:var(--broth);transform-origin:left}
+.bars>div+div b{background:var(--ink)}
+.bars em{font-style:normal;text-align:right}
+@media (prefers-reduced-motion:no-preference){.main .rock{animation:rock 1.8s ease-in-out infinite}@keyframes rock{0%,100%{transform:rotate(0)}30%{transform:rotate(-38deg)}70%{transform:rotate(38deg)}}.bars b{animation:grow .9s .25s ease-out both}@keyframes grow{from{transform:scaleX(0)}}}
+@media (prefers-reduced-motion:no-preference){.stage.first h1{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.stage.first .proof{animation:rise .7s .12s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+.daily{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px;font-weight:600}
+.daily i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}
+.daily b{display:block;height:100%;border-radius:4px;background:currentColor;transition:width .3s}
+.less{display:inline-flex;align-items:center;gap:8px;font-size:20px}
+.less b{font-weight:800;font-variant-numeric:tabular-nums}
+.proof-source a.rings{display:inline-block;padding:13px 0;margin:-9px 0 -13px;font-weight:700;text-decoration:none}
+.rings i{display:inline-block;width:18px;height:18px;margin-right:4px;vertical-align:-4px;border:4px solid #6f9a3455;border-radius:50%}
+.rings i.on{border-color:var(--leaf,#6f9a34)}
+.rings i:last-of-type{margin-right:10px}
+.rings span[aria-hidden]{border-bottom:1.5px solid}
+@media (prefers-reduced-motion:no-preference){.rings i{animation:pop .45s cubic-bezier(.2,.9,.25,1.4) both}@keyframes pop{from{opacity:0;transform:scale(.2)}}}
+.numhead{display:flex;align-items:center;gap:14px}
+.numhead p{font-weight:700;white-space:nowrap}
+.numhead .daily{flex:1;margin:0}
+.stage.first:not(.dry) .num{text-shadow:0 1px 3px rgba(96,20,4,.6)}
+.doc section{padding:40px 0 8px;border-bottom:1px solid #1d24211f}
+.doc section h2{margin:0 0 20px;font-size:22px;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
+.doc figure{margin:0 0 24px}
+.doc figcaption{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.doc figcaption a{padding:10px 0;text-underline-offset:4px}
+.doc figcaption b{font-size:34px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.doc figcaption small{display:inline;font-size:15px;color:#4b5550}
+.doc ul.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin-top:12px;padding:0;list-style:none}
+.doc .chips li{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:700;text-align:center;color:#4b5550}
+.chips i{width:34px;height:26px;border:5px solid #1d242122;border-radius:50%}
+.chips .on{color:var(--ink)}
+.chips .on i{border-color:#6f9a34;background:#c3d48a}
+.doc .cite{margin-top:8px;font-size:12px;color:#4b5550}
+.doc .cite a{display:inline-block;padding:14px 0;margin:-14px 0}
+.tally{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:10px}
+.tally i{aspect-ratio:1;border-radius:3px;background:#1d242118}
+.tally i.on{background:var(--broth)}
+.weeks{width:100%;margin-top:6px;border-collapse:collapse;font-size:12px}
+.weeks th{padding:4px 0;font-weight:700;text-align:center}
+.weeks th[scope=row]{text-align:left;white-space:nowrap}
+.weeks td{padding:4px 0;text-align:center}
+.weeks i{display:inline-block;width:16px;height:16px;border:4px solid #1d242122;border-radius:50%;vertical-align:middle}
+.weeks i.on{border-color:#6f9a34;background:#c3d48a}
+.weeks i.none{border:0;width:8px;height:2px;background:#1d242155}
+.doc .bars{font-size:14px}
+.doc .bars>div{grid-template-columns:104px 1fr 56px}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.doc .chips .on i,.tally i.on,.weeks i.on{animation:pop both;animation-timeline:view();animation-range:entry 20% entry 120%}}}
+.doc .fact h2{font-size:18px;margin-bottom:10px}

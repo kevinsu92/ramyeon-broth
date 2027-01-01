@@ -67,14 +67,14 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
     await layout(name);
     if (path === "/" || path.startsWith("/ramen")) await fits(name);
   }
-  // 첫 3초: 말이 없던 AI 의 조각이 나갔다가 돌아온다. 그 사이에 눌러도 국물과 숫자는 처음부터다
-  const strip = () => page.evaluate(() => { const el = document.querySelector(".stage>canvas"), r = el.width / el.clientWidth, y = Math.round(innerHeight * (innerHeight < 700 ? 0.44 : 0.38)); const d = el.getContext("2d").getImageData(0, Math.round((y + 18) * r), el.width, Math.round(48 * r)).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 60 && d[i + 1] < 60) dark++; return dark; });
+  // 첫 화면 시연: 국물이 흘러 나가며 큰 수가 줄고, 다시 차며 처음 수로 돌아온다. 그 사이에 눌러도 처음부터다
+  const big = async () => Number((await page.locator(".num strong").textContent()).replace(/\D/g, ""));
   await page.reload({ waitUntil: "load" });
-  await page.waitForTimeout(1700);
-  const away = await strip();
-  await page.waitForTimeout(2300);
-  const home2 = await strip();
-  check(away > 0 && home2 > away * 1.08, `${at} 첫 화면 미리 보기: 이름표 ${away} ${home2}`);
+  await page.waitForTimeout(2200);
+  const low = await big();
+  await page.waitForTimeout(2600);
+  const full = await big();
+  check(low < full && full === 1790, `${at} 첫 화면 시연: ${low} ${full}`);
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(1100);
   await page.getByRole("button", { name: /눌러서 따르기/ }).click();

@@ -29,6 +29,10 @@ export function tiles(x: Ctx, w: number, bottom: number, unit = 1, from = 0) {
   let top = from > 0 ? bottom : 0;
   for (let y = bottom - th; y > 0 && y - unit >= from; y -= th) { x.fillRect(0, y - unit, w, 2 * unit); if (from > 0) top = y - unit; }
   for (let gx = (w / 2) % tw; gx < w; gx += tw) x.fillRect(gx - unit, top, 2 * unit, bottom - top);
+  // 유약을 바른 타일: 줄눈 아래와 오른쪽에 밝은 모서리. 모눈종이가 아니라 벽으로 보인다
+  x.fillStyle = "rgba(255,255,255,.55)";
+  for (let y = bottom - th; y > 0 && y - unit >= from; y -= th) x.fillRect(0, y + unit, w, 1.5 * unit);
+  for (let gx = (w / 2) % tw; gx < w; gx += tw) x.fillRect(gx + unit, top, 1.5 * unit, bottom - top);
 }
 
 /** 법랑 그릇 안쪽. 입구에 3px 선 하나 */
@@ -40,7 +44,7 @@ export function enamel(x: Ctx, w: number, h: number, rim: number, unit = 1) {
 }
 
 /** 손으로 만든 결. wave 는 출렁임(px), phase 는 그 때 */
-export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean }
+export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean }
 const ripple = (x: number, amp: number, phase: number) => amp * (Math.sin(x / 41 + phase) * 0.7 + Math.sin(x / 17 - phase * 1.6) * 0.3);
 
 /** 손으로 썬 파 한 토막: 고르지 않은 고리 두 겹 */
@@ -61,7 +65,7 @@ export function scallion(c: Ctx, x: number, y: number, rx: number, ry: number, t
 }
 
 /** 국물 속에 비치는 라면 면발: 꼬불한 가닥 세 줄이 한 뭉치. 수면 바로 아래에만 */
-function noodles(c: Ctx, len: number, unit: number, deep: number) {
+function noodles(c: Ctx, len: number, unit: number, deep: number, phase = 0) {
   // 아래 글에 닿지 않게: 가닥 묶음은 34px 남짓이라 그 자리가 없으면 그리지 않는다
   const room = Math.min(92, deep - 40) * unit;
   if (room < 22 * unit) return;
@@ -72,7 +76,7 @@ function noodles(c: Ctx, len: number, unit: number, deep: number) {
     for (let k = 0; k < 3; k++) {
       for (const [dy, color, alpha, width] of [[2.5, "#7e230c", 0.35, 4.5], [0, "#f2bd5c", 0.62, 4]] as const) {
         c.beginPath();
-        for (let t = 0; t <= long; t += 3) c.lineTo(x0 + t + k * 5, y0 + k * 8 * unit + dy + t * lean + Math.sin(t / 4.6 + f + k * 0.5) * 3.2 * unit + Math.sin((t / long) * 3.14) * -9 * unit);
+        for (let t = 0; t <= long; t += 3) c.lineTo(x0 + t + k * 5, y0 + k * 8 * unit + dy + t * lean + Math.sin(t / 4.6 + f + k * 0.5 + Math.sin(phase * 0.35 + i) * 0.9) * 3.2 * unit + Math.sin((t / long) * 3.14) * -9 * unit);
         c.strokeStyle = color; c.globalAlpha = alpha; c.lineWidth = width * unit; c.stroke();
       }
     }
@@ -84,13 +88,25 @@ function noodles(c: Ctx, len: number, unit: number, deep: number) {
 export function broth(x: Ctx, w: number, h: number, left: number, right: number, amount = 1, unit = 1, rings = true, amp = 0, phase = 0, deep = Infinity) {
   const len = Math.hypot(w, right - left);
   x.save();
+  // 뒤쪽 물결 한 겹. 앞 수면보다 조금 높고 옅어 그릇의 깊이가 보인다
+  if (amp > 0) {
+    x.beginPath();
+    for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, left + ((right - left) * i) / w - 6 * unit + ripple(i + 55, amp * 1.3, -phase * 0.8 + 2.4));
+    x.lineTo(w, Math.max(left, right) + 12); x.lineTo(0, Math.max(left, right) + 12);
+    x.closePath();
+    x.fillStyle = "rgba(216,83,31,.42)";
+    x.fill();
+  }
   x.beginPath();
   for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, left + ((right - left) * i) / w + ripple(i, amp, phase));
   x.lineTo(w, h);
   x.lineTo(0, h);
   x.closePath();
   x.clip();
-  x.fillStyle = C.broth;
+  const top = Math.min(left, right);
+  const body = x.createLinearGradient(0, top, 0, h);
+  body.addColorStop(0, "#c8421a"); body.addColorStop(0.28, C.broth); body.addColorStop(1, "#8f260c");
+  x.fillStyle = body;
   x.fillRect(0, 0, w, h);
   x.translate(0, left);
   x.rotate(Math.atan2(right - left, w));
@@ -102,17 +118,27 @@ export function broth(x: Ctx, w: number, h: number, left: number, right: number,
   };
   along(5 * unit, C.brothTop, 10 * unit);
   along(1.5 * unit, C.brothShine, 3 * unit);
-  noodles(x, len, unit, deep);
+  const sheen = x.createLinearGradient(0, 8 * unit, 0, 74 * unit);
+  sheen.addColorStop(0, "rgba(255,196,120,.26)"); sheen.addColorStop(1, "rgba(255,196,120,0)");
+  x.fillStyle = sheen;
+  x.fillRect(-8, 8 * unit, len + 16, 66 * unit);
+  noodles(x, len, unit, deep, phase);
 
   // 기름: 납작한 타원. 수면 아래 15~60px 에만
   const oil = seeded(11);
   x.fillStyle = C.oil;
   x.globalAlpha = 0.75;
   for (let i = 0; i < Math.round(30 * amount); i++) {
-    const cx = oil() * len, cy = (15 + oil() * 46) * unit, r = (3 + oil() * 11) * unit;
+    const cx = oil() * len + Math.sin(phase * 0.3 + i) * 4 * unit, cy = (15 + oil() * 46) * unit + Math.cos(phase * 0.4 + i * 2) * 1.5 * unit, r = (3 + oil() * 11) * unit;
     x.beginPath();
     x.ellipse(cx, cy, r, r * 0.5, 0, 0, 7);
     x.fill();
+    // 기름방울 위쪽의 작은 반사
+    x.fillStyle = "#ffd9a0";
+    x.beginPath();
+    x.ellipse(cx - r * 0.3, cy - r * 0.18, r * 0.34, r * 0.11, 0, 0, 7);
+    x.fill();
+    x.fillStyle = C.oil;
   }
   x.globalAlpha = 1;
 
@@ -211,7 +237,7 @@ export function peek(t: number, order: number): number {
 }
 export const peekLean = (t: number) => 6 * Math.min(ease(t / 300), 1 - ease((t - PEEK_MS + PEEK.move) / PEEK.move));
 
-function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, number], names: boolean, right: boolean, now: number, floor: number, inside: boolean) {
+function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, number], names: boolean, right: boolean, now: number, floor: number, inside: boolean, bob = 0) {
   const rim = rimOf(h);
   c.font = "700 13px 'Pretendard Variable', system-ui, sans-serif";
   c.textAlign = "center";
@@ -227,8 +253,12 @@ function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, num
     // 국물이 없어도 바닥에 남는다. 아래 단추에 가리지 않게 올려 둔다
     let y = Math.max(rim + 10, Math.min(floor - 14, h - (level[0] + (level[1] - level[0]) * fx)));
     if (k > 0) { x += ((right ? w + 40 : -40) - x) * k; y += 140 * k * k; }
+    // 국물 위에서 조금씩 오르내린다
+    y += Math.sin(bob * 0.9 + i * 1.7) * 1.8;
     // 이름표의 자리는 제자리에서 정하고, 나간 만큼만 옮긴다
     const slid = ((right ? w + 60 : -60) - x) * (p.away ?? 0);
+    c.fillStyle = "rgba(60,12,0,.22)";
+    c.beginPath(); c.ellipse(x + slid + 2, y + (inside ? 11 : 8), inside ? 17 : 12, inside ? 4 : 3, 0, 0, 7); c.fill();
     scallion(c, x + slid, y, inside ? 18 : 12, inside ? 10 : 7, i % 2 ? 0.3 : -0.3, i + 1, inside ? 7 : 5);
     if (!names || k > 0) return;
     // 국물이 입구 가까이면 글이 위쪽 숫자에 겹치므로 아래(국물 위)에 적는다
@@ -280,19 +310,25 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
     for (let x = 0; x <= w + 6; x += 6) c.lineTo(x, y + 1.6 * Math.sin(x / 23) + 1.1 * Math.sin(x / 9));
     c.stroke();
   }
-  // 김 세 줄. 글이 없는 타일 자리에만
+  // 김: 아래에서 피어올라 옅게 흩어진다. 글이 없는 타일 자리에만
   if (steam && !inside && rim - Math.max(clear, 0) > 70) {
-    c.lineCap = "round"; c.strokeStyle = "#fbfdfa"; c.lineWidth = 3.5;
-    [0.2, 0.52, 0.8].forEach((fx, k) => {
-      const col = Math.min(w, 430), x0 = (w - col) / 2 + col * fx, tall = Math.min(64, rim - clear - 22);
-      for (let part = 0; part < 4; part++) {
-        c.globalAlpha = 0.95 - part * 0.24;
+    c.lineCap = "round";
+    const col = Math.min(w, 430), tall = Math.min(96, rim - clear - 14);
+    [0.16, 0.38, 0.61, 0.84].forEach((fx, k) => {
+      const x0 = (w - col) / 2 + col * fx;
+      // 한 가닥이 태어나 올라가며 사라지는 때. 가닥마다 어긋난다
+      const age = (phase * 0.11 + k * 0.27) % 1, fade = Math.sin(age * Math.PI);
+      const base = rim - 4 - age * tall * 0.3, len = tall * (0.55 + age * 0.15);
+      // 넓고 옅은 겹 위에 좁은 겹을 얹어 흐린 가장자리를 낸다
+      for (const [width, alpha] of [[14, 0.14], [8, 0.22], [3, 0.5]] as const) {
+        const g = c.createLinearGradient(0, base, 0, base - len);
+        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(255,255,255,${(alpha * fade * 1.5).toFixed(3)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+        c.strokeStyle = g; c.lineWidth = width * (0.6 + age * 0.6);
         c.beginPath();
-        for (let t = part * 0.25; t <= (part + 1) * 0.25 + 0.001; t += 0.05) c.lineTo(x0 + Math.sin(t * 7 + phase * 0.6 + k * 2) * 9 * (0.4 + t), rim - 10 - t * tall);
+        for (let t = 0; t <= 1.001; t += 0.06) c.lineTo(x0 + Math.sin(t * 3.4 - phase * 0.5 + k * 2) * (1 + t * 7), base - t * len);
         c.stroke();
       }
     });
-    c.globalAlpha = 1;
   }
   let level: [number, number] = remain > 0.001 ? surface(theta, remain, w, h - rim) : [0, 0];
   // 다 두고 간 화면: 남은 국물 면이 단추에 가리면 파 고리가 빈 바닥에 뜬 것처럼 보인다. 면을 단추 바로 위에 둔다
@@ -300,8 +336,29 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
   const [a, b] = level;
   // 파 자리는 AI 의 것이라 장식 고리는 그리지 않는다
   if (remain > 0.001) broth(c, w, h, h - a, h - b, Math.min(1, remain), 1, false, wave, phase, steam ? floor - (h - Math.max(a, b)) : Infinity);
+  // 따르는 동안의 목표: 절반 선. 수면이 선에 닿으면 초록 실선으로 바뀐다
+  if (look.goal) {
+    const y = h - 0.5 * (h - rim), done = remain <= 0.5 + 1e-9;
+    c.save();
+    c.setLineDash(done ? [] : [9, 8]);
+    c.lineDashOffset = -phase * 3;
+    c.lineCap = "round";
+    for (const [color, width] of [["rgba(29,36,33,.35)", 5], [done ? C.onionPale : C.onBroth, 2.5]] as const) {
+      c.strokeStyle = color; c.lineWidth = width;
+      c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+    }
+    const label = done ? "절반 넘게 뒀어요" : "여기까지가 절반";
+    c.font = "700 13px 'Pretendard Variable', system-ui, sans-serif";
+    const icon = done ? 18 : 0, wide = c.measureText(label).width + 20 + icon, x0 = 16;
+    c.fillStyle = done ? C.onion : C.ink;
+    c.beginPath(); c.roundRect(x0, y - 13, wide, 26, 13); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "left"; c.textBaseline = "middle";
+    c.fillText(label, x0 + 10 + icon, y + 0.5);
+    if (done) { c.strokeStyle = "#fff"; c.lineWidth = 2.4; c.setLineDash([]); c.beginPath(); c.moveTo(x0 + 10, y); c.lineTo(x0 + 14, y + 4); c.lineTo(x0 + 22, y - 4); c.stroke(); }
+    c.restore();
+  }
   // 이름표가 줄기에 가리지 않게 파는 따르는 줄기 다음에 그린다
-  const onions = () => pieces(c, w, h, list, level, names, right, t, floor, inside);
+  const onions = () => pieces(c, w, h, list, level, names, right, t, floor, inside, phase);
   if (!spilling || remain <= 0.001) return onions();
   const edge = right ? w - 9 : 9, y = h - (right ? b : a);
   const inward = right ? -1 : 1;

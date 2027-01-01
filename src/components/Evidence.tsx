@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ASK, BROTH, CHECKED_ON, DAILY_MG, FACTS, bags, calls, dietTotals, keptWeeks, latestWeeks, piecesOf, shareOf, swapOf, type Data, type Ramen } from "@/lib/ramen";
+import { ASK, BROTH, CHECKED_ON, DAILY_MG, FACTS, bags, calls, dietTotals, latestWeeks, piecesOf, shareOf, swapOf, type Data, type Ramen } from "@/lib/ramen";
 import { countWord, shortName } from "@/lib/words";
-import { weekText } from "@/lib/weekly";
+import { leftMg } from "@/lib/broth";
+import { QUESTIONS } from "@/lib/picks";
 import Source from "./Source";
+import Bars from "./Bars";
 import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
 
 const n = (v: number) => v.toLocaleString("ko-KR");
@@ -17,39 +19,91 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
   const span = `${shortWeek(total.from)}부터 ${shortWeek(total.to)}까지 ${countWord(total.weeks)} 주`;
   const kca = BROTH.measurements;
   const inBowl = piecesOf(ramen, data);
+  const half = ramen.soup ? leftMg(ramen.sodiumMg, share, 0.5) : 0;
+  const trend = QUESTIONS.map((slug) => {
+    const weeks = data.weeks.filter((w) => w.slug === slug).sort((a, b) => a.week.localeCompare(b.week));
+    return { slug, weeks, ais: [...new Set(weeks.flatMap((w) => w.answers.map((a) => a.ai)))] };
+  }).filter((q) => q.weeks.length > 1);
+  const saidIn = (slug: string) => latestWeeks(data).find((w) => w.slug === slug)?.answers.filter((a) => a.leave).length ?? 0;
   return (
     <div className="doc">
       <Source />
-      <h2>{ramen.name}, 어느 AI가 불렀을까</h2>
-      {called.length ? (
-        <ul>{called.map((c) => <li key={c.slug}><Link href={`/q/${c.slug}`}>“{c.text}”</Link>라고 물으니 AI {c.of}곳 중 {c.ais.length}곳이 불렀어요: {c.ais.map(shortName).join(", ")}. <a href={genrankQuestionUrl(c.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[c.slug]}</a>, {shortWeek(c.week)} 측정</li>)}</ul>
-      ) : (
-        <p>{shortWeek(data.latest)}에는 두 질문 어느 답에도 이 라면이 없었어요.</p>
-      )}
-      <p>부른 AI 수는 답에 제품 이름이 그대로 적힌 경우만 셌어요. “컵누들”처럼 맛을 안 밝힌 이름은 넣지 않았어요.</p>
-      <p>{span} 동안 저칼로리 라면을 물은 답 {total.answers}개 가운데 {total.kcal === total.answers ? "모두가" : `${total.kcal}개가`} 열량을 수로 적었고, 나트륨을 mg으로 적은 답은 {total.withMg}개예요. AI 답에 적힌 나트륨 수는 이 화면에서 쓰는 식약처 값과 다를 수 있어요.</p>
-      {light.length > 0 && <p>화면에서 견주는 국물 있는 저칼로리 봉지라면 {light.length}개는 {light.map((r) => r.name).join(", ")}이에요. 같은 {countWord(total.weeks)} 주의 답에 나왔고 식약처 값을 확인한 것만 셌어요. 컵라면과 볶음면은 넣지 않았어요.{swap && ` ${ramen.name}에서 이 ${light.length}개 중 하나로 바꾸면 ${swap.less ? `나트륨은 많아야 ${n(swap.less)}mg 줄어요` : "나트륨은 줄지 않아요"}.`}</p>}
-      {light.some((r) => r.id === "hururuk") && <p>후루룩칼국수의 값은 식약처에 2019년 줄 하나뿐이라 지금 포장과 다를 수 있어요. 바꿔서 줄어드는 나트륨의 가장 큰 수는 이 값에서 나와요.</p>}
-
-      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <p key={f.id}><b>{f.line}</b> {f.decision}<small>{f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</small></p>)}
-
-      <h2>국물이나 스프를 덜 먹으라고 한 AI</h2>
-      <ul>
+      <section>
+        <h2>{saidIn("food-instant-best-diet-meal") > saidIn("food-instant-best-spicy-ramen") ? "저칼로리를 물으면 AI가 국물 얘기를 더 해요" : "국물이나 스프를 덜 먹으라고 한 AI"}</h2>
         {latestWeeks(data).map((w) => {
-          const said = w.answers.filter((a) => a.leave).map((a) => shortName(a.ai) + ((a as { worry?: boolean }).worry ? "(매운 것이 걱정될 때의 방법)" : ""));
-          const silent = w.answers.filter((a) => !a.leave).map((a) => shortName(a.ai));
-          return <li key={w.slug}>“{w.text}”라고 물었을 때는 AI {w.answers.length}곳 중 {said.length}곳이 적었어요{said.length > 0 && `: ${said.join(", ")}`}.{said.length > 0 && silent.length > 0 && silent.length < said.length && ` 남기란 말이 없던 곳은 ${silent.join(", ")}이에요.`} <a href={genrankQuestionUrl(w.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[w.slug]}</a>, {formatWeek(w.week)} 측정. <Link href={`/q/${w.slug}`}>라면 고르기</Link></li>;
+          const said = w.answers.filter((a) => a.leave).length;
+          return (
+            <figure key={w.slug}>
+              <figcaption><Link href={`/q/${w.slug}`}>{ASK[w.slug]}</Link><b>{said}<small>/{w.answers.length}곳</small></b></figcaption>
+              <ul className="chips" aria-label={`${ASK[w.slug]} 질문에서 국물이나 스프를 덜 먹으라고 한 AI`}>
+                {w.answers.map((a) => <li key={a.ai} className={a.leave ? "on" : undefined}><i aria-hidden="true" />{shortName(a.ai)}<span className="sr">{a.leave ? ` 덜 먹으라고 함${(a as { worry?: boolean }).worry ? "(매운 것이 걱정될 때의 방법)" : ""}` : " 남기란 말 없음"}</span></li>)}
+              </ul>
+              {said > 0 && said < w.answers.length && <p className="sr">남기란 말이 없던 곳은 {w.answers.filter((a) => !a.leave).map((a) => shortName(a.ai)).join(", ")}이에요</p>}
+              <p className="cite"><a href={genrankQuestionUrl(w.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[w.slug]}</a> {formatWeek(w.week)} 측정</p>
+            </figure>
+          );
         })}
-      </ul>
-      {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p>{inBowl.ask}을 물은 답에서 국물을 덜 먹으라고 한 AI는 이 라면({ramen.name})을 꼽지 않았어요.</p>}
-      <p>덜 먹으라는 말은 답의 문장에서 규칙으로 골랐고 {latestWeeks(data).some((w) => w.auto) ? "이번에 새로 읽은 주는 아직 사람이 읽어 확인하지 않았어요." : "걸린 문장은 하나씩 읽어 확인했어요."} 매운 라면 질문은 추천만 물었을 뿐 국물을 남길지는 묻지 않았어요. 모두 그날 받은 답이라 다시 물으면 달라질 수 있어요.</p>
+        {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p className="cite">{inBowl.ask}을 물은 답에서 덜 먹으라고 한 AI는 {ramen.name}을 꼽지 않았어요.</p>}
+      </section>
 
-      <h2>주마다 바뀌는 그릇</h2>
-      <p>GenRank.com은 같은 질문을 매주 다시 묻고, 절반을 따른 그릇에 남는 AI도 바뀌곤 해요.</p>
-      <ul>{keptWeeks(data).filter((w) => w.length > 1).map((w) => <li key={w[0].ask}>{w[0].ask}: {w.map((k) => `${shortWeek(k.week)}에는 ${weekText(k)}`).join(", ")}. <a href={genrankQuestionUrl(Object.keys(ASK).find((s) => ASK[s] === w[0].ask)!)} rel="noreferrer">GenRank.com 질문 원문: {w[0].ask}</a></li>)}</ul>
+      <section>
+        <h2>{total.kcal === total.answers && total.withMg * 4 < total.answers ? "열량은 다 적고, 나트륨 mg은 거의 안 적어요" : "답에 적힌 열량과 나트륨"}</h2>
+        {([["열량을 수로", total.kcal], ["나트륨을 mg으로", total.withMg]] as const).map(([what, k]) => (
+          <figure key={what}>
+            <figcaption><span>{what} 적은 답</span><b>{k}<small>/{total.answers}개</small></b></figcaption>
+            <div className="tally" aria-hidden="true">{Array.from({ length: total.answers }, (_, i) => <i key={i} className={i < k ? "on" : undefined} />)}</div>
+          </figure>
+        ))}
+        <p className="cite">저칼로리 라면 질문, {span}</p>
+      </section>
+
+      <section>
+        <h2>{ramen.name}, 어느 AI가 불렀을까</h2>
+        {called.length ? called.map((c) => (
+          <figure key={c.slug}>
+            <figcaption><Link href={`/q/${c.slug}`}>{ASK[c.slug]}</Link><b>{c.ais.length}<small>/{c.of}곳</small></b></figcaption>
+            <ul className="chips">{c.ais.map((ai) => <li key={ai} className="on"><i aria-hidden="true" />{shortName(ai)}</li>)}</ul>
+            <p className="cite"><a href={genrankQuestionUrl(c.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[c.slug]}</a> {shortWeek(c.week)} 측정</p>
+          </figure>
+        )) : <p>{shortWeek(data.latest)}에는 두 질문 어느 답에도 이 라면이 없었어요.</p>}
+      </section>
+
+      {swap && swap.less > 0 && half > swap.less && (
+        <section>
+          <h2>라면을 바꾸는 것보다 국물을 남기는 게 커요</h2>
+          <Bars left={half} swap={swap.less} labels={["국물 절반 남기기", "라면 바꾸기"]} />
+          <p className="sr">{ramen.name} 국물을 절반 남기면 약 {n(half)}mg, AI가 부른 저칼로리 국물 봉지라면으로 바꾸면 많아야 {n(swap.less)}mg 줄어요.</p>
+        </section>
+      )}
+
+      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><h2>{f.line}</h2><p>{f.decision}</p><p className="cite">{f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></section>)}
+
+      {trend.length > 0 && (
+        <section>
+          <h2>같은 질문인데 주마다 답이 바뀌어요</h2>
+          {trend.map((q) => (
+            <figure key={q.slug}>
+              <figcaption><span>{ASK[q.slug]}</span></figcaption>
+              <table className="weeks">
+                <caption className="sr">{ASK[q.slug]} 질문에서 주마다 국물이나 스프를 덜 먹으라고 한 AI</caption>
+                <thead><tr><td />{q.weeks.map((w) => <th key={w.week} scope="col">{Number(w.week.slice(5, 7))}.{Number(w.week.slice(8))}{w.auto && <span className="sr"> 사람이 읽기 전</span>}</th>)}</tr></thead>
+                <tbody>{q.ais.map((ai) => <tr key={ai}><th scope="row">{shortName(ai)}</th>{q.weeks.map((w) => {
+                  const a = w.answers.find((x) => x.ai === ai);
+                  return <td key={w.week}><i className={a?.leave ? "on" : a ? undefined : "none"} aria-hidden="true" /><span className="sr">{a ? (a.leave ? "말함" : "안 함") : "답 없음"}</span></td>;
+                })}</tr>)}</tbody>
+              </table>
+              <p className="cite"><a href={genrankQuestionUrl(q.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[q.slug]}</a></p>
+            </figure>
+          ))}
+        </section>
+      )}
 
       <details>
-        <summary>{ramen.name}의 나트륨 값과 이 화면의 한계</summary>
+        <summary>이렇게 세었고, 이런 한계가 있어요</summary>
+        <p>덜 먹으라는 말은 답의 문장에서 규칙으로 골랐고 {latestWeeks(data).some((w) => w.auto) ? "이번에 새로 읽은 주는 아직 사람이 읽어 확인하지 않았어요." : "걸린 문장은 하나씩 읽어 확인했어요."} 매운 라면 질문은 추천만 물었을 뿐 국물을 남길지는 묻지 않았어요. 모두 그날 받은 답이라 다시 물으면 달라질 수 있어요.</p>
+        <p>부른 AI 수는 답에 제품 이름이 그대로 적힌 경우만 셌어요. “컵누들”처럼 맛을 안 밝힌 이름은 넣지 않았어요. AI 답에 적힌 나트륨 수는 이 화면에서 쓰는 식약처 값과 다를 수 있어요.</p>
+        {light.length > 0 && <p>화면에서 견주는 국물 있는 저칼로리 봉지라면 {light.length}개는 {light.map((r) => r.name).join(", ")}이에요. 같은 {countWord(total.weeks)} 주의 답에 나왔고 식약처 값을 확인한 것만 셌어요. 컵라면과 볶음면은 넣지 않았어요.</p>}
+        {light.some((r) => r.id === "hururuk") && <p>후루룩칼국수의 값은 식약처에 2019년 줄 하나뿐이라 지금 포장과 다를 수 있어요. 바꿔서 줄어드는 나트륨의 가장 큰 수는 이 값에서 나와요.</p>}
       <p>
         {ramen.name} 한 개의 나트륨 {n(ramen.sodiumMg)}mg은 <a href={ramen.label.url} rel="noreferrer">식약처 식품영양성분 DB</a> 값이에요(기준 {ramen.label.asOf}, 확인 {CHECKED_ON}).
         {ramen.tested && <> <a href={ramen.tested.url} rel="noreferrer">한국소비자원 시험</a>({ramen.tested.publishedOn}{ramen.tested.url.includes("156788558") && ", 붙임 보도자료 12쪽"})에서는 {n(ramen.tested.sodiumMg)}mg이었어요.</>}
