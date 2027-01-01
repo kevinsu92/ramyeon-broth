@@ -2,7 +2,7 @@
 
 출처: [GenRank.com](https://www.genrank.com)
 
-배포 화면: https://kevinsu92.github.io/ramyeon-broth/ (GitHub Pages 판은 API 키 없이 저장해 둔 12월 27일 주까지의 값으로 만듭니다)
+배포 화면: https://kevinsu92.github.io/ramyeon-broth/ (GitHub Pages. 지금은 GenRank API 로 받아 저장해 둔 12월 27일 주까지의 값을 보여 줍니다. 저장소 Secrets 에 키를 넣으면 매주 화요일에 새로 불러 빌드합니다)
 
 시연 영상: https://youtube.com/shorts/yTPPdUxhWCM (앱 화면은 배포본 녹화이고 폰 틀, 국물, 자막은 영상에서 덧그렸습니다)
 
@@ -33,6 +33,16 @@
 | 센서 값이 없는 폰에서 "그릇 들기" | "기울기를 읽지 못했어요. 대신 손가락으로 화면을 옆으로 밀어 보세요." |
 | "바꾸기" | "AI 수는 12월 27일 주 (저장해 둔 값). GenRank.com 원문: 매운 라면 저칼로리 라면"과 라면마다의 나트륨, 부른 AI 수 |
 
+## 결과가 비었거나 늦거나 실패할 때
+
+| 상황 | 화면 |
+|---|---|
+| 이번 주 어느 답에도 없는 라면 | "12월 27일 주에는 두 질문 어느 답에도 이 라면이 없었어요." |
+| 없는 주소 | "없는 그릇" 화면 |
+| 화면을 만들다 오류 | 다시 시도 단추가 있는 안내(`src/app/error.tsx`) |
+| GenRank 키 없음, 8초 초과, 호출 한도, 인증 거절, 서버 오류 | 저마다 다른 안내 문장과 저장해 둔 값(`src/lib/genrank-api.ts` 의 `describeFailure`) |
+| 기울기 센서를 못 읽는 폰 | "기울기를 읽지 못했어요. 대신 손가락으로 화면을 옆으로 밀어 보세요." |
+
 ## 화면
 
 | 첫 화면 | 기울이는 중 |
@@ -59,6 +69,8 @@
 
 ## GenRank.com 을 쓰는 곳
 
+데이터 옆의 링크는 "GenRank.com 질문 원문: 매운 라면"처럼 어느 질문의 자료인지 적고, 측정 주를 함께 둡니다.
+
 | 화면에 나오는 문장 | 곁의 GenRank.com 주소 |
 |---|---|
 | "매운 라면 답에서 AI 6곳 중 2곳이 불렀어요." | https://www.genrank.com/ko-kr/q/food-instant-best-spicy-ramen |
@@ -69,7 +81,7 @@
 - 서버에서 `GET /questions/{slug}/results?language=ko` 를 부릅니다. 질문은 `food-instant-best-spicy-ramen`, `food-instant-best-diet-meal` 입니다.
 - 파 조각이 몇 개인지와 이름, 어느 조각이 남는지는 `/questions/{slug}/results` 의 답 글로 정합니다(`src/lib/picks.ts` 의 `toAsked`).
 - 두 라면 질문의 답에서 어느 AI가 어느 라면을 불렀는지도 셉니다. 첫 그릇과 "바꾸기" 순서, 질문 화면, 새로 불린 라면이 여기서 나옵니다.
-- 답은 여섯 시간마다 다시 읽고 실패하면 저장해 둔 네 주를 보여 줍니다. 데이터 곁에는 질문 링크와 측정 주를 적습니다.
+- 서버 배포에서는 답을 여섯 시간마다 다시 읽습니다. GitHub Pages 판은 올릴 때와 매주 화요일 12시에 `scripts/build-pages.mjs` 가 읽고, 받은 날짜를 첫 화면 출처 줄에 적습니다. 어느 쪽이든 실패하면 저장해 둔 네 주를 보여 줍니다. 데이터 곁에는 질문 링크와 측정 주를 적습니다.
 - 답 원문은 화면에 보여 주지 않고 저장소에도 올리지 않습니다. 서버의 여섯 시간짜리 캐시에만 잠시 둡니다. 시험에는 사람이 읽고 확인한 문장을 식별자와 해시로만 남겼습니다(`src/lib/__tests__/leave-checked.json`).
 - "국물이나 스프를 덜 먹으라고 했다"는 판정은 문장 규칙(`src/lib/picks.ts`)으로 합니다. 저장한 네 주의 걸린 문장은 하나씩 읽어 확인했고, 원문이 있는 컴퓨터에서만 다시 확인됩니다. 새 주는 규칙만 적용하고 화면에 그렇게 적습니다.
 - 질문이 두 개뿐이고 그날 받은 답이어서 AI가 늘 그렇게 답한다는 뜻은 아닙니다. 게다가 매운 라면 질문에서는 건강을 묻지 않았습니다.
@@ -99,6 +111,24 @@
 | 벽 타일 | 111×74px, 줄눈 2px. `src/lib/draw.ts` 의 `tiles` |
 
 글꼴은 Pretendard 가변 글꼴 하나이고 화면에 나온 글자만 나눠 받습니다(`src/app/layout.tsx`). 누르는 곳은 44px 이상인지 `npm run test:mobile` 이 320, 375, 390px에서 확인합니다.
+
+### 휴대폰에서 첫 화면이 놓이는 자리
+
+화면 위에서부터의 높이(px)입니다. 두 크기 모두 스크롤 없이 제목, 나트륨, 단추가 보이고 옆으로 넘치지 않습니다.
+
+| 요소 | 390×844 | 320×568 |
+|---|---|---|
+| 제목 "국물, 두고 갈래요?" | 86~184 | 78~154 |
+| 나트륨 1,790mg | 574~650 | 344~404 |
+| "그릇 들기" 단추 | 712~770 | 454~502 |
+
+국물 면의 자리를 정한 규칙은 이렇습니다(`src/app/globals.css`).
+
+```css
+.stage.first:not(.drawn):not(.dry)::before{top:38%;background:var(--broth)}
+@media (max-height:700px){.stage.first:not(.drawn):not(.dry)::before{top:44%}}
+h1{font-size:44px;line-height:1.12;letter-spacing:-.045em;font-weight:800}
+```
 
 ### 색
 
@@ -172,12 +202,12 @@ Vercel 에서는 공유 그림과 `/llms.txt` 에 적는 주소를 배포 환경
 |---|---|---|
 | 빌드 | `npm run build:pages` 가 `out/` 에 정적 파일을 만듭니다 | `npm run build` |
 | 주소 | `/ramyeon-broth` 아래, 쪽 주소는 `/` 로 끝납니다 | 도메인 바로 아래 |
-| GenRank 값 | 빌드할 때의 저장본. 화면에 "저장해 둔 값"이라고 적습니다 | 키가 있으면 여섯 시간마다 다시 읽습니다 |
+| GenRank 값 | 빌드할 때 API 로 읽습니다(저장소 Secrets 의 `GENRANK_API_KEY`). 키가 없거나 실패하면 저장본이고 화면에 "저장해 둔 값"이라고 적습니다 | 키가 있으면 여섯 시간마다 다시 읽습니다 |
 | 응답 헤더(CSP 등) | 붙일 수 없습니다 | `next.config.mjs` 의 `headers` |
 
-`main` 에 올리면 `.github/workflows/pages.yml` 이 검사한 뒤 Pages 에 배포합니다. 저장소 Settings 의 Pages 에서 Source 를 "GitHub Actions" 로 둡니다. 내 컴퓨터에서는 `npm run build:pages` 뒤 `node scripts/serve-pages.mjs` 로 같은 경로에 띄워 볼 수 있습니다.
+`main` 에 올릴 때와 매주 화요일에 `.github/workflows/pages.yml` 이 검사한 뒤 Pages 에 배포합니다. 키는 빌드 스크립트 한 단계에만 주고, 만든 `out/` 에 키가 남으면 빌드를 실패시킵니다(`scripts/leak.mjs`). 저장소 Settings 의 Pages 에서 Source 를 "GitHub Actions" 로 둡니다. 내 컴퓨터에서는 `npm run build:pages` 뒤 `node scripts/serve-pages.mjs` 로 같은 경로에 띄워 볼 수 있습니다.
 
-검사할 때는 `npm run typecheck`와 `npm test`(64개)를 돌리고, 서버를 띄운 다음 `BASE_URL=http://localhost:3000 npm run test:mobile`을 돌립니다(설치된 Chrome 필요).
+검사할 때는 `npm run typecheck`와 `npm test`(69개)를 돌리고, 서버를 띄운 다음 `BASE_URL=http://localhost:3000 npm run test:mobile`을 돌립니다(설치된 Chrome 필요).
 
 ## 자료
 
@@ -192,10 +222,6 @@ Vercel 에서는 공유 그림과 `/llms.txt` 에 적는 주소를 배포 환경
 - AI의 답: GenRank.com 공개 API의 `/questions/{slug}/results` 를 서버에서 부릅니다. 화면을 긁지 않습니다.
 - 나트륨: 식약처 식품영양성분 DB 화면에서 제품별로 조회해 식품코드, 기준일, 주소를 `data/products.json` 에 옮겼습니다. 내려받기나 자동 수집은 하지 않았습니다. 국물 몫과 시험값의 출처 주소는 `data/broth-share.json` 과 `data/products.json` 에 있습니다.
 - MIT 라이선스는 코드에만 적용됩니다. GenRank.com 자료는 GenRank 약관을 따릅니다. Pretendard 글꼴은 SIL Open Font License 1.1 입니다(`src/fonts/OFL.txt`).
-
-## 결과가 비었을 때
-
-이번 주 어느 답에도 없는 라면의 화면에는 "12월 27일 주에는 두 질문 어느 답에도 이 라면이 없었어요."처럼 적습니다. 없는 주소는 "없는 그릇" 화면을 보여 줍니다.
 
 ## 한계
 

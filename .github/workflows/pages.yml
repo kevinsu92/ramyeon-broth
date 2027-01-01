@@ -1,4 +1,5 @@
-# main 에 올리면 정적 파일을 만들어 GitHub Pages 에 배포한다. API 키 없이 저장해 둔 값(data/asked.json)으로 빌드한다.
+# main 에 올리면, 그리고 매주 화요일 낮에 정적 파일을 만들어 GitHub Pages 에 배포한다.
+# Secrets 에 GENRANK_API_KEY 가 있으면 빌드 직전에 두 번 불러 새로 읽고, 없거나 실패하면 저장해 둔 값(data/asked.json)으로 만든다.
 # 저장소 Settings, Pages 의 Source 는 "GitHub Actions" 여야 한다.
 name: pages
 
@@ -6,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # UTC 화요일 03:00 = 한국 시각 화요일 12:00
+    - cron: "0 3 * * 2"
 
 permissions:
   contents: read
@@ -29,6 +33,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build:pages
+        env:
+          # 이 단계에만 키를 준다. next build 에는 넘기지 않고, out/ 에 남았는지 검사한 뒤 올린다
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -38,13 +38,16 @@ export function shareOf(r: Ramen): { share: number; guess: boolean } {
 /** 컵라면은 한 개가 작아 그릇을 낮게 채운다 */
 export const isCup = (r: Ramen) => r.brothShare?.basis === "none-cup";
 
-export interface Data { weeks: AskedWeek[]; latest: string; note: string | null }
+/** fetched 는 정적 빌드 직전에 GenRank API 에서 받은 때(ISO). 서버 배포에서는 없다 */
+export interface Data { weeks: AskedWeek[]; latest: string; note: string | null; fetched?: string }
 
 const latestOf = (weeks: AskedWeek[]) => weeks.map((w) => w.week).sort().at(-1) ?? "";
 
 /** 저장한 주들에, GenRank 에서 더 새 주를 읽으면 그 주를 더한다. 두 질문의 주가 섞이지 않게 둘 다 성공해야 쓴다 */
 export async function loadWeeks(deps: Deps = {}): Promise<Data> {
   const keep = (note: string | null): Data => ({ weeks: saved, latest: latestOf(saved), note });
+  const built = (deps.env ?? process.env).LIVE_WEEKS;
+  if (built) return fromBuild(built) ?? keep("GenRank 응답이 예상과 달라 저장해 둔 값을 보여 드려요.");
   const results = await Promise.all(QUESTIONS.map((slug) => getQuestionResults(slug, deps)));
   const failed = results.find((r) => !r.ok);
   if (failed && !failed.ok) return keep(describeFailure(failed));
@@ -53,9 +56,27 @@ export async function loadWeeks(deps: Deps = {}): Promise<Data> {
   try {
     got = results.flatMap((r) => (r.ok && Array.isArray(r.data?.responses) && typeof r.data.question?.text === "string" ? [{ ...toAsked(r.data), auto: true }] : []));
   } catch {}
-  if (got.length !== QUESTIONS.length || got[0].week !== got[1].week || got.some((w) => !w.answers.length || !/^\d{4}-\d\d-\d\d$/.test(w.week))) return keep("GenRank 응답이 예상과 달라 저장해 둔 값을 보여 드려요.");
+  if (!pair(got)) return keep("GenRank 응답이 예상과 달라 저장해 둔 값을 보여 드려요.");
   if (got[0].week <= latestOf(saved)) return keep(null);
   return { weeks: [...saved, ...got], latest: got[0].week, note: null };
+}
+
+/** 두 질문의 같은 주 답이 모두 있는가 */
+export const pair = (got: AskedWeek[]) => got.length === QUESTIONS.length && got[0].week === got[1].week && got.every((w) => w.answers.length > 0 && /^\d{4}-\d\d-\d\d$/.test(w.week));
+
+/** scripts/build-pages.mjs 가 빌드 직전에 받아 넘긴 값. 저장한 주와 같으면 사람이 읽은 저장본을 그대로 쓴다 */
+function fromBuild(text: string): Data | null {
+  let at: string, got: AskedWeek[];
+  try {
+    ({ at, weeks: got } = JSON.parse(text));
+    if (!pair(got) || Number.isNaN(Date.parse(at))) return null;
+  } catch { return null; }
+  const last = latestOf(saved), week = got[0].week;
+  if (week < last) return null;
+  const said = (w: AskedWeek) => JSON.stringify(w.answers.map((a) => [a.ai, a.names, a.leave]).sort());
+  const same = week === last && got.every((g) => saved.some((w) => w.week === week && w.slug === g.slug && said(w) === said(g)));
+  const weeks = same ? saved : [...saved.filter((w) => w.week !== week), ...got.map((w) => ({ ...w, auto: true }))];
+  return { weeks, latest: week, note: null, fetched: at };
 }
 
 export const latestWeeks = (d: Data) => d.weeks.filter((w) => w.week === d.latest);

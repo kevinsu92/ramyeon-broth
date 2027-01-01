@@ -1,5 +1,5 @@
 // 검색과 AI 가 읽는 구조화 데이터와 llms.txt. 화면에 있는 사실만 옮긴다.
-import { genrankQuestionUrl, formatWeek } from "./genrank.ts";
+import { fetchedText, genrankQuestionUrl, formatWeek } from "./genrank.ts";
 import { pageUrl } from "./path.ts";
 import { RAMEN, latestWeeks, type Data, type Ramen } from "./ramen.ts";
 
@@ -48,7 +48,7 @@ export function llmsTxt(site: string, data: Data): string {
     "",
     "> 폰을 기울여 라면 국물을 두고 가면, 두고 간 만큼의 나트륨을 어림해 보여 줍니다. 라면은 GenRank.com에 기록된 AI 답에 나온 것들입니다.",
     "",
-    `## 라면 질문과 AI의 답 (${formatWeek(data.latest)} 측정${data.note ? ", 저장해 둔 값" : ""})`,
+    `## 라면 질문과 AI의 답 (${formatWeek(data.latest)} 측정${data.note ? ", 저장해 둔 값" : data.fetched ? `, ${fetchedText(data.fetched)} API 수신` : ""})`,
     "",
     ...weeks.map((w) => `- [${w.text}](${pageUrl(site, `/q/${w.slug}`)}): AI ${w.answers.length}곳이 답했고, 국물이나 스프를 덜 먹는 법을 적은 곳은 ${w.answers.filter((a) => a.leave).length}곳, 나트륨을 말한 곳은 ${w.sodium.mentioned}곳, 몇 mg인지까지 적은 곳은 ${w.sodium.withMg}곳입니다.${w.slug === "food-instant-best-spicy-ramen" ? " 추천만 물었고 국물을 남길지는 묻지 않았습니다." : ""} 원문: ${genrankQuestionUrl(w.slug)}`),
     `- [새로 불린 라면](${pageUrl(site, "/new")}): 지난 두 주에 없다가 가장 최근 답에 나온 이름`,

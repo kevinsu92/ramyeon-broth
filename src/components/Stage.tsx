@@ -13,7 +13,8 @@ import { countWord, shortName } from "@/lib/words";
 import { beforeLine, changed, resultLine, type Kept } from "@/lib/weekly";
 import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who } from "@/lib/broth";
 
-export interface Proof { line: string; url: string; week: string }
+/** got 은 정적 판에서 API 로 받은 날. 출처 줄에만 붙인다 */
+export interface Proof { line: string; url: string; week: string; got: string }
 
 export interface Bowlful {
   ask: string;
@@ -456,7 +457,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         <details onKeyDown={(e) => { if (e.key !== "Escape") return; e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); }}>
           <summary><span className="closed">바꾸기</span><span className="opened">닫기</span></summary>
           <nav aria-label="라면 바꾸기">
-            <p className="from">AI 수는 {proof.week}. GenRank.com 원문: <a href={genrankQuestionUrl(QUESTIONS[0])} rel="noreferrer">{ASKS[0]}</a> <a href={genrankQuestionUrl(QUESTIONS[1])} rel="noreferrer">{ASKS[1]}</a></p>
+            <p className="from">AI 수는 {proof.week}{proof.got}. GenRank.com 원문: <a href={genrankQuestionUrl(QUESTIONS[0])} rel="noreferrer">{ASKS[0]}</a> <a href={genrankQuestionUrl(QUESTIONS[1])} rel="noreferrer">{ASKS[1]}</a></p>
             {items.map((i) => (
               <Link key={i.id} href={`/ramen/${i.id}`} aria-current={i.id === id ? "page" : undefined}>
                 <span>{i.name}</span>
@@ -490,7 +491,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       <div className="layer">
         <p className="sr" role="status">{phase === "tilt" ? said : phase === "meet" && met ? "짠. 두 그릇이 부딪쳤어요." : ""}</p>
         {/* 결과 화면은 원문 링크를 출처 줄에 둔다. 320px 에서 파 조각 이름표 자리가 난다 */}
-        {phase === "first" || phase === "tilt" || (phase === "stop" && bowlful && half) ? <Source url={proof.url} week={proof.week} /> : <Source />}
+        {phase === "first" || phase === "tilt" || (phase === "stop" && bowlful && half) ? <Source url={proof.url} week={proof.week + proof.got} /> : <Source />}
         {phase !== "received" && pick}
 
         {phase === "first" && (
@@ -614,7 +615,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
             <div className="pick"><span><b>{WHO[friend.who]}에게 온 그릇</b></span></div>
             <h1>나는 {halOf(1 - friend.poured)}할<br />두고 왔어.</h1>
             <p className="why">{friendItem.name} 국물, 소금으로 치면 약 {friendSalt}g이래.<br />{WHO[friend.who]}도 라면 먹으면 여기 두고 가.</p>
-            {friendItem.mg && friendItem.url && <p className="fine proof-source">{proof.week}에 {friendItem.ask}을 물었을 때는 {friendItem.mg} <a href={friendItem.url} rel="noreferrer">GenRank.com 원문</a></p>}
+            {friendItem.mg && friendItem.url && <p className="fine proof-source">{proof.week}에 {friendItem.ask}을 물었을 때는 {friendItem.mg} <a href={friendItem.url} rel="noreferrer">GenRank.com 질문 원문: {friendItem.ask}</a></p>}
             <SaltBowl salt={friendSalt} label={`보낸 사람의 소금 그릇, 약 ${friendSalt}g, 알 ${grainCount(friendSalt)}개`} />
             <p className="fine grain">{desk ? "눌러 보거나 마우스로 밀어 보세요." : "톡 친 뒤 흔들어 보세요."} 한 알은 소금 {SALT_MG_PER_GRAIN}mg.</p>
             <div className="foot">

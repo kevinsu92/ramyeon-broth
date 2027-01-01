@@ -45,7 +45,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   const at = `${width}px`;
 
   const layout = async (name) => {
-    check((await page.locator(".source").first().isVisible()) && /^출처: GenRank\.com(, \d+월 \d+일 주( \(저장해 둔 값\))?)?$/.test(await page.locator(".source").first().textContent()), `${at} ${name} 출처 글자`);
+    check((await page.locator(".source").first().isVisible()) && /^출처: GenRank\.com(, \d+월 \d+일 주( \(저장해 둔 값\)|, \d+월 \d+일 API 수신)?)?$/.test(await page.locator(".source").first().textContent()), `${at} ${name} 출처 글자`);
     const { over, small } = await page.evaluate(() => ({
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       small: [...document.querySelectorAll("a[href],button,summary")]

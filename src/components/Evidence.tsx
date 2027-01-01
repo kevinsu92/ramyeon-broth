@@ -3,7 +3,7 @@ import { ASK, BROTH, CHECKED_ON, DAILY_MG, FACTS, bags, calls, dietTotals, keptW
 import { countWord, shortName } from "@/lib/words";
 import { weekText } from "@/lib/weekly";
 import Source from "./Source";
-import { formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
+import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
 
 const n = (v: number) => v.toLocaleString("ko-KR");
 
@@ -22,7 +22,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
       <Source />
       <h2>{ramen.name}, 어느 AI가 불렀을까</h2>
       {called.length ? (
-        <ul>{called.map((c) => <li key={c.slug}><Link href={`/q/${c.slug}`}>“{c.text}”</Link>라고 물으니 AI {c.of}곳 중 {c.ais.length}곳이 불렀어요: {c.ais.map(shortName).join(", ")}. <a href={genrankQuestionUrl(c.slug)} rel="noreferrer">GenRank.com 원문</a>, {shortWeek(c.week)} 측정</li>)}</ul>
+        <ul>{called.map((c) => <li key={c.slug}><Link href={`/q/${c.slug}`}>“{c.text}”</Link>라고 물으니 AI {c.of}곳 중 {c.ais.length}곳이 불렀어요: {c.ais.map(shortName).join(", ")}. <a href={genrankQuestionUrl(c.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[c.slug]}</a>, {shortWeek(c.week)} 측정</li>)}</ul>
       ) : (
         <p>{shortWeek(data.latest)}에는 두 질문 어느 답에도 이 라면이 없었어요.</p>
       )}
@@ -38,7 +38,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
         {latestWeeks(data).map((w) => {
           const said = w.answers.filter((a) => a.leave).map((a) => shortName(a.ai) + ((a as { worry?: boolean }).worry ? "(매운 것이 걱정될 때의 방법)" : ""));
           const silent = w.answers.filter((a) => !a.leave).map((a) => shortName(a.ai));
-          return <li key={w.slug}>“{w.text}”라고 물었을 때는 AI {w.answers.length}곳 중 {said.length}곳이 적었어요{said.length > 0 && `: ${said.join(", ")}`}.{said.length > 0 && silent.length > 0 && silent.length < said.length && ` 남기란 말이 없던 곳은 ${silent.join(", ")}이에요.`} <a href={genrankQuestionUrl(w.slug)} rel="noreferrer">GenRank.com 원문</a>, {formatWeek(w.week)} 측정. <Link href={`/q/${w.slug}`}>라면 고르기</Link></li>;
+          return <li key={w.slug}>“{w.text}”라고 물었을 때는 AI {w.answers.length}곳 중 {said.length}곳이 적었어요{said.length > 0 && `: ${said.join(", ")}`}.{said.length > 0 && silent.length > 0 && silent.length < said.length && ` 남기란 말이 없던 곳은 ${silent.join(", ")}이에요.`} <a href={genrankQuestionUrl(w.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[w.slug]}</a>, {formatWeek(w.week)} 측정. <Link href={`/q/${w.slug}`}>라면 고르기</Link></li>;
         })}
       </ul>
       {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p>{inBowl.ask}을 물은 답에서 국물을 덜 먹으라고 한 AI는 이 라면({ramen.name})을 꼽지 않았어요.</p>}
@@ -46,7 +46,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
 
       <h2>주마다 바뀌는 그릇</h2>
       <p>GenRank.com은 같은 질문을 매주 다시 묻고, 절반을 따른 그릇에 남는 AI도 바뀌곤 해요.</p>
-      <ul>{keptWeeks(data).filter((w) => w.length > 1).map((w) => <li key={w[0].ask}>{w[0].ask}: {w.map((k) => `${shortWeek(k.week)}에는 ${weekText(k)}`).join(", ")}. <a href={genrankQuestionUrl(Object.keys(ASK).find((s) => ASK[s] === w[0].ask)!)} rel="noreferrer">GenRank.com 원문</a></li>)}</ul>
+      <ul>{keptWeeks(data).filter((w) => w.length > 1).map((w) => <li key={w[0].ask}>{w[0].ask}: {w.map((k) => `${shortWeek(k.week)}에는 ${weekText(k)}`).join(", ")}. <a href={genrankQuestionUrl(Object.keys(ASK).find((s) => ASK[s] === w[0].ask)!)} rel="noreferrer">GenRank.com 질문 원문: {w[0].ask}</a></li>)}</ul>
 
       <details>
         <summary>{ramen.name}의 나트륨 값과 이 화면의 한계</summary>
@@ -68,6 +68,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
       </details>
 
       {data.note && <p role="status">{data.note} 지금은 {formatWeek(data.latest)} 값이에요.</p>}
+      {data.fetched && <p role="status">AI의 답은 {fetchedText(data.fetched)}에 GenRank API에서 받았어요.</p>}
       <p><Link href="/new">새로 불린 라면 보기</Link></p>
     </div>
   );

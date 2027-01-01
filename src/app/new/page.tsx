@@ -5,8 +5,8 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumb } from "@/lib/geo";
 import { siteUrl } from "@/lib/site";
 import Kitchen from "@/components/Kitchen";
-import { formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
-import { latestWeeks, loadWeeks, newNames } from "@/lib/ramen";
+import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
+import { ASK, latestWeeks, loadWeeks, newNames } from "@/lib/ramen";
 
 export const revalidate = 21600;
 export const metadata: Metadata = {
@@ -36,11 +36,12 @@ export default async function Page() {
                 {fresh.names.map((x) => <li key={x}>{x}</li>)}
               </ul>
             )}
-            <p><a href={genrankQuestionUrl(w.slug)} rel="noreferrer">GenRank.com 원문</a></p>
+            <p><a href={genrankQuestionUrl(w.slug)} rel="noreferrer">GenRank.com 질문 원문: {ASK[w.slug]}</a></p>
           </section>
         );
       })}
       {data.note && <p role="status">{data.note}</p>}
+      {data.fetched && <p role="status">AI의 답은 {fetchedText(data.fetched)}에 GenRank API에서 받았어요.</p>}
     </main>
   );
 }
