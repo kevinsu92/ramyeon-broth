@@ -1,3 +1,6 @@
+/* 휴대폰 배치 규칙. 기본은 390×844 이고 아래 조건에서 바꾼다.
+   max-width:340px 작은 폰, max-height:700px 낮은 화면, min-height:760px 긴 화면,
+   가로로 눕힌 폰, prefers-reduced-motion, forced-colors. 누르는 곳은 44px 이상. */
 :root{color-scheme:light;--tile:#dbe2da;--bowl:#eff1ea;--broth:#b93816;--ink:#1d2421;--cream:#fff3dd;--night:#22343d}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bowl);color:var(--ink);font:400 16px/1.5 'Pretendard Variable',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -86,10 +89,10 @@ a.text{display:flex;align-items:center;justify-content:center;text-align:center}
 .stage.meet h1.clinked{font-size:88px;min-height:0}
 .two{display:grid;grid-template-columns:1fr 1fr;margin:8px -22px auto;text-align:center}
 .two b{display:block;font-size:26px;line-height:1.2}
-.stage.morning,.stage.received,.stage.meet{background:var(--night);color:#eef3f3}
-.stage.morning>canvas,.stage.received>canvas,.stage.meet>canvas{display:none}
-.morning .foot .fine,.morning .foot .text,.meet .foot .fine,.meet .foot .text{background:none;color:#eef3f3}
-.morning .foot .main,.received .foot .main,.meet .foot .main{background:#eef3f3;color:#1f3038}
+.stage.morning,.stage.received,.stage.meet,.stage.table{background:var(--night);color:#eef3f3}
+.stage.morning>canvas,.stage.received>canvas,.stage.meet>canvas,.stage.table>canvas{display:none}
+.morning .foot .fine,.morning .foot .text,.meet .foot .fine,.meet .foot .text,.received .foot .fine,.received .foot .text,.table .foot .fine,.table .foot .text{background:none;color:#eef3f3}
+.morning .foot .main,.received .foot .main,.meet .foot .main,.table .foot .main{background:#eef3f3;color:#1f3038}
 .doc{max-width:430px;margin:0 auto;padding:20px 22px 48px}
 .doc h1{font-size:30px;margin:8px 0 12px}
 .doc h2{font-size:18px;margin:28px 0 8px}
@@ -111,7 +114,7 @@ h1[tabindex]:focus{outline:none}
 .main,.who button{border-bottom:4px solid rgba(29,36,33,.4);transition:transform .06s,border-bottom-width .06s}
 .main:active,.who button:active{transform:translateY(3px);border-bottom-width:1px}
 .foot .main{border-bottom:4px solid #000a}
-.morning .foot .main,.received .foot .main,.meet .foot .main{border-bottom:4px solid #7f9097}
+.morning .foot .main,.received .foot .main,.meet .foot .main,.table .foot .main{border-bottom:4px solid #7f9097}
 .stage .foot .main:active{border-bottom-width:1px}
 .foot .text:active{transform:translateY(2px)}
 .tools{display:flex;gap:4px}.tools .text{width:auto;min-width:56px;margin:0}
@@ -138,14 +141,14 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .less b{font-weight:800;font-variant-numeric:tabular-nums}
 .proof-source a.rings{display:inline-block;padding:13px 0;margin:-9px 0 -13px;font-weight:700;text-decoration:none}
 .rings i{display:inline-block;width:18px;height:18px;margin-right:4px;vertical-align:-4px;border:4px solid #6f9a3455;border-radius:50%}
-.rings i.on{border-color:var(--leaf,#6f9a34)}
+.rings i.on{border-color:currentColor}
 .rings i:last-of-type{margin-right:10px}
 .rings span[aria-hidden]{border-bottom:1.5px solid}
 @media (prefers-reduced-motion:no-preference){.rings i{animation:pop .45s cubic-bezier(.2,.9,.25,1.4) both}@keyframes pop{from{opacity:0;transform:scale(.2)}}}
 .numhead{display:flex;align-items:center;gap:14px}
 .numhead p{font-weight:700;white-space:nowrap}
 .numhead .daily{flex:1;margin:0}
-.stage.first:not(.dry) .num{text-shadow:0 1px 3px rgba(96,20,4,.6)}
+.stage.first:not(.dry) .num{text-shadow:none}
 .doc section{padding:40px 0 8px;border-bottom:1px solid #1d24211f}
 .doc section h2{margin:0 0 20px;font-size:22px;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
 .doc figure{margin:0 0 24px}
@@ -191,3 +194,34 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.twins figure{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center}.twins .saltbowl{width:100%;height:auto;aspect-ratio:1;margin:0}.twins .shake{width:100%}.twins figcaption{display:flex;flex-direction:column;align-items:center;font-size:13px}.twins figcaption b{font-size:16px}.twins a{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:14px}
 .stayed .todo{margin-top:12px;font-weight:800;font-size:15px}
 @media (max-height:700px){.stayed .todo{margin-top:6px;font-size:13px}}
+
+/* 첫 화면의 두 단추: 불기와 들기 */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.breath{display:inline-grid;gap:3px;width:18px;margin-right:10px}
+.breath i{height:2.5px;border-radius:2px;background:currentColor;transform-origin:left}
+.breath i:nth-child(1){width:70%}.breath i:nth-child(3){width:55%}
+@media (prefers-reduced-motion:no-preference){.breath i{animation:breath 1.4s ease-in-out 4}.breath i:nth-child(2){animation-delay:.12s}.breath i:nth-child(3){animation-delay:.24s}@keyframes breath{40%{transform:scaleX(1.35)}}}
+/* 폰 맞대기: QR 과 건너가는 그릇 */
+.qr{display:block;width:168px;height:168px;margin:14px auto 0;border-radius:6px;flex:none}
+.stage.received h1.clinked,.stage.table h1.clinked{font-size:72px}
+.stage.received h1,.stage.table h1{min-height:2.24em}
+@media (max-height:700px){.qr{width:128px;height:128px;margin-top:4px}.stage.received h1.clinked,.stage.table h1.clinked{font-size:44px}.stage.table .foot .row{margin-top:0}.stage.table .foot .text{margin-top:4px}.stage.received .foot .text{margin-top:4px}}
+.who .beside{grid-column:1/-1}
+@media (max-height:700px){.stage.received .saltbowl{max-height:24svh}.who .beside{min-height:44px}}
+@media (max-height:700px){.stage.received .grain{display:none}}
+@media (max-width:340px){.proof .unsaid.same{font-size:12px}.proof .same small{font-size:10px}}
+.doc .next{list-style:none;padding:0}.doc .next li{margin-top:8px}.doc .next b{margin-right:6px}
+.doc #boil p:not(.cite) a{display:inline;min-height:0;padding:0;margin:0}
+.stayed .toss{display:block;width:100%;min-height:48px;margin-top:12px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;font-family:inherit;font-weight:800;font-size:17px;line-height:1.2;cursor:pointer}
+@media (max-height:700px){.stayed .toss{min-height:44px;margin-top:6px;font-size:13px}}
+.acts{grid-template-columns:repeat(3,1fr);gap:6px;position:relative}
+.acts button{padding-left:4px;padding-right:4px;white-space:nowrap}
+.acts .spoon{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ladle{display:inline-block;width:11px;height:14px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:-2px}
+.scoop{position:fixed;left:calc(50% - 30px);bottom:24%;width:60px;height:76px;border-radius:50%;background:#eff1ea;border:12px solid #d9dcd3;pointer-events:none;animation:scoop .55s ease-in forwards}
+.scoop::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#d4561f}
+.scoop.gulp{width:90px;height:90px;left:calc(50% - 45px);animation-duration:.3s}
+@keyframes scoop{from{transform:translateY(0) scale(.8);opacity:1}to{transform:translateY(38vh) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.scoop{display:none}}
+@media (max-width:340px){.acts button{font-size:14px}.acts .rock,.acts .breath,.ladle{display:none}}
+@media (max-height:700px){.stayed .toss{min-height:44px;margin:-12px 0;font-size:14px;border:0;text-decoration:underline;text-underline-offset:4px}}

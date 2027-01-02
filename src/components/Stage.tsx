@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { Clink, SaltBowl } from "./Bowls";
+import { Clink, Meet, SaltBowl } from "./Bowls";
 import Source from "./Source";
 import Bars from "./Bars";
 import { bowlCard } from "@/lib/card";
 import { genrankQuestionUrl } from "@/lib/genrank";
+import { knocker, type Side } from "@/lib/knock";
+import { qr } from "@/lib/qr";
+import { saltSound, type SaltSound } from "@/lib/saltsound";
 import { QUESTIONS } from "@/lib/picks";
 import { BASE_PATH } from "@/lib/path";
 import { buzz, muted, pourSound, setMuted, type PourSound } from "@/lib/pour";
-import { DRIFT_MS, SALT_MG_PER_GRAIN, draw, grainCount, rimOf } from "@/lib/draw";
+import { listenBlow } from "@/lib/blow";
+import { DRIFT_MS, PUFF_MS, SALT_MG_PER_GRAIN, draw, grainCount, rimOf } from "@/lib/draw";
 import { countWord, shortName } from "@/lib/words";
 import { beforeLine, changed, resultLine, type Kept } from "@/lib/weekly";
-import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who } from "@/lib/broth";
+import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who, BROTH_ML, SPOON_ML, sipMg } from "@/lib/broth";
 
 /** got 은 정적 판에서 API 로 받은 날. 출처 줄에만 붙인다 */
 export interface Proof { line: string; url: string; week: string; got: string; leave: { diet: number; spicy: number }; same: { hit: number; total: number; span: string; kcal: number; lowKcal: number; mg: number } | null }
@@ -30,7 +34,7 @@ export interface Bowlful {
 
 export interface Choice { id: string; name: string; sodiumMg: number; share: number; guess: boolean; soup: boolean; ask: string | null; mg: string | null; swap: { less: number; first: string; after: string } | null; calls: number; url: string | null }
 
-type Phase = "first" | "tilt" | "stop" | "meet" | "morning" | "received";
+type Phase = "first" | "tilt" | "stop" | "meet" | "morning" | "received" | "table";
 const ASKS = ["매운 라면", "저칼로리 라면"];
 const BOWLS = "broth-bowls", SENT = "broth-sent";
 const MOST = 0.95;
@@ -81,12 +85,22 @@ const Less = ({ mg, guess, before, testid }: { mg: number; guess: boolean; befor
   </span>
 );
 
+/** 옆 사람이 카메라로 찍는 주소. 둘레 4칸은 비워 둔다 */
+function Code({ url }: { url: string }) {
+  const m = qr(url);
+  if (!m) return null;
+  const d = m.map((row, y) => row.map((on, x) => (on ? `M${x + 4} ${y + 4}h1v1h-1z` : "")).join("")).join("");
+  return <svg className="qr" viewBox={`0 0 ${m.length + 8} ${m.length + 8}`} role="img" aria-label="내 그릇 주소 QR" data-url={url} shapeRendering="crispEdges"><path fill="#fff" d={`M0 0h${m.length + 8}v${m.length + 8}H0z`} /><path d={d} /></svg>;
+}
+
 /** 바뀐 자리의 숫자만 아래에서 굴러 올라온다. 읽는 글자는 그대로다 */
 const Roll = ({ text }: { text: string }) => <>{[...text].map((ch, i) => <span className="digit" key={`${text.length - i}${ch}`}>{ch}</span>)}</>;
 
 export default function Stage({ items, id, daily, proof, bowlful, weekly }: { items: Choice[]; id: string; daily: number; proof: Proof; bowlful: Bowlful | null; weekly: { now: Kept; before: Kept | null }[] }) {
   const item = items.find((i) => i.id === id)!;
   const full = item.soup ? 1 : 0;
+  // 국물에 녹은 나트륨을 소금으로 치면. 불었을 때 바닥에 보인다
+  const brothSalt = saltG(leftMg(item.sodiumMg, item.share, 0));
   const [phase, setPhase] = useState<Phase>("first");
   const [remain, setRemain] = useState(1);
   const [note, setNote] = useState<string | null>(null);
@@ -99,10 +113,19 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   const [clinks, setClinks] = useState(0);
   const [met, setMet] = useState(false);
   const [sending, setSending] = useState(false);
+  const [tossed, setTossed] = useState(false);
+  const [sipped, setSipped] = useState({ ml: 0, n: 0, gulp: false });
+  const holding = useRef<{ wait?: number; gulp?: number }>({});
   const [message, setMessage] = useState<string | null>(null);
   const [monthly, setMonthly] = useState<string | null>(null);
   // 눌러서 따를 때 화면 낭독기에 알리는 한 줄. 센서는 값이 계속 바뀌어 읽지 않는다
   const [said, setSaid] = useState("");
+  // 폰 맞대기. table 은 내 QR 주소(보내는 쪽), armed 는 받은 쪽에서 센서와 소리를 켰는가
+  const [table, setTable] = useState("");
+  const [armed, setArmed] = useState(false);
+  const [hit, setHit] = useState<{ n: number; side: Side }>({ n: 0, side: 1 });
+  const [deaf, setDeaf] = useState(false);
+  const clinkSound = useRef<SaltSound | null>(null);
   const section = useRef<HTMLElement>(null);
   const touched = useRef(false);
 
@@ -129,7 +152,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   }, [items]);
 
   const canvas = useRef<HTMLCanvasElement>(null);
-  const water = useRef({ theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 0, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map<number, number>(), away: new Map<number, number>(), driftUntil: 0, wave: 2, at: 0, step: 10, show: null as number | null, ph: 0 });
+  const water = useRef({ theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 0, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map<number, number>(), away: new Map<number, number>(), driftUntil: 0, wave: 2, at: 0, step: 10, show: null as number | null, ph: 0, puffed: new Set<number>(), blew: false, wind: 0, dip: 0, gustUntil: 0, blown: 0 });
   // 첫 화면 시연이 바꾸는 글. 매 프레임 다시 그리지 않고 글자 마디만 고친다
   const bigNum = useRef<HTMLSpanElement>(null), bigWhat = useRef<HTMLSpanElement>(null), bar = useRef<HTMLElement>(null);
   const sound = useRef<PourSound | null>(null);
@@ -144,10 +167,16 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     s.step = step;
     buzz(12);
   }, []);
+  // 후 불기. off 는 누르기 전, on 은 마이크가 듣는 중, button 은 마이크 없이 단추로
+  const [blowing, setBlowing] = useState<"off" | "asking" | "on" | "button">("off");
+  const [puffed, setPuffed] = useState(false);
+  const mic = useRef<{ stop: () => void } | null>(null);
   const phaseRef = useRef<Phase>("first");
   phaseRef.current = phase;
   const frame = useRef(0);
   const drag = useRef<number | null>(null);
+  /** 떠먹거나 들이켠 국물(0~1). 첫 화면의 국물 면이 그만큼 내려간다 */
+  const drunk = useRef(0);
 
   const paint = useCallback(() => {
     cancelAnimationFrame(frame.current);
@@ -159,7 +188,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       c.setTransform(r, 0, 0, r, 0, 0);
       const s = water.current, spilling = performance.now() < s.spillUntil;
       const now = performance.now();
-      const list = (bowlful?.pieces ?? []).map((p, i) => ({ label: shortName(p.ai), since: s.gone.get(i), away: s.away.get(i) }));
+      const list = (bowlful?.pieces ?? []).map((p, i) => ({ label: shortName(p.ai), since: s.gone.get(i), away: s.away.get(i), puff: s.puffed.has(i) }));
       const stopped = phaseRef.current === "stop";
       // 다 두고 간 뒤의 화면은 그릇 안을 들여다본다. 타일과 입구 선이 글을 가로지르지 않는다
       const inside = stopped && !!bowlful && s.remain <= 0.5 + 1e-9;
@@ -173,18 +202,94 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       s.wave = still ? 2 : 2 + (s.wave - 2) * Math.exp(-Math.min(64, now - (s.at || now)) / 320);
       // 조용할 때는 천천히, 따를 때는 빠르게 일렁인다
       s.ph += Math.min(64, now - (s.at || now)) / (s.wave > 3 ? 170 : 520);
+      // 입김이 닿는 동안 국물이 패고, 멈추면 천천히 다시 덮는다
+      const dt = Math.min(64, now - (s.at || now)), gusting = now < s.gustUntil && phaseRef.current === "first";
+      if (!gusting) s.wind *= Math.exp(-dt / 220);
+      const aim = gusting ? 1 : 0;
+      s.dip = phaseRef.current !== "first" ? 0 : still ? aim : s.dip + (aim - s.dip) * (1 - Math.exp(-dt / (aim ? 140 : 380)));
+      if (!aim && s.dip < 0.01) s.dip = 0;
+      if (gusting) s.wave = still ? 2 : Math.max(s.wave, 3 + s.wind * 6);
       s.at = now;
       // 시연 중에는 국물이 아래 글 뒤까지 내려가지 않는다
       const least = s.show != null && foot ? Math.min(1, (h - floor + (h < 700 ? 16 : 40)) / (h - rimOf(h))) : 0;
-      const level = s.show != null ? Math.max(s.show, least) : s.remain;
-      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !(s.show != null && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt" });
+      const level = s.show != null ? Math.max(s.show, least) : s.remain * (phaseRef.current === "first" ? 1 - 0.45 * drunk.current : 1);
+      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !(s.show != null && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt", wind: still ? 0 : s.wind, dip: s.dip, salt: s.blew ? { g: brothSalt, label: `국물에 녹은 소금 ${item.guess ? "어림 " : "약 "}${brothSalt}g` } : undefined });
       setDrawn(true);
       const alive = !still && !!full && (phaseRef.current === "first" || phaseRef.current === "tilt");
-      if (spilling || now < s.driftUntil || s.wave > 2.3) frame.current = requestAnimationFrame(step);
+      if (spilling || now < s.driftUntil || s.wave > 2.3 || (!still && (s.dip > 0 || s.wind > 0.02))) frame.current = requestAnimationFrame(step);
       // 잔잔할 때는 두 프레임에 한 번만 그려 배터리를 아낀다
       else if (alive) frame.current = requestAnimationFrame(() => { frame.current = requestAnimationFrame(step); });
     });
-  }, [full, bowlful]);
+  }, [full, bowlful, item, brothSalt]);
+
+  /** 바람이 ms 동안 불었다. 쌓인 만큼, 국물을 남기란 말이 없던 AI 의 조각부터 하나씩 날아간다 */
+  const gust = useCallback((strength: number, ms: number) => {
+    const s = water.current;
+    if (strength <= 0 || phaseRef.current !== "first") return;
+    const now = performance.now(), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    s.blew = true;
+    s.wind = Math.max(s.wind * 0.7, strength);
+    s.gustUntil = now + (still ? 4000 : 1600);
+    s.blown += strength * ms;
+    const silent = (bowlful?.pieces ?? []).flatMap((p, i) => (p.leave ? [] : [i]));
+    // 바깥쪽 조각부터
+    const mid = ((bowlful?.pieces.length ?? 1) - 1) / 2;
+    silent.sort((x, y) => Math.abs(y - mid) - Math.abs(x - mid));
+    const out = still ? silent.length : Math.min(silent.length, Math.floor(s.blown / 110));
+    for (const i of silent.slice(0, out)) {
+      if (s.gone.has(i)) continue;
+      s.puffed.add(i);
+      s.away.delete(i);
+      s.gone.set(i, still ? now - PUFF_MS : now);
+      s.driftUntil = now + PUFF_MS + 50;
+    }
+    if (out >= silent.length) setPuffed(true);
+    paint();
+    // 움직임을 줄인 화면은 그림이 멈춰 있어, 바람이 끝난 뒤 한 번 더 그린다
+    if (still) setTimeout(paint, 4050);
+  }, [bowlful, paint]);
+
+  const hush = useCallback(() => { mic.current?.stop(); mic.current = null; }, []);
+  /** 단추로 부는 바람 */
+  const breeze = useCallback(() => {
+    let left = 900;
+    const step = () => { gust(0.8, 60); if ((left -= 60) > 0) setTimeout(step, 60); };
+    step();
+  }, [gust]);
+
+  async function blow() {
+    water.current.blew = true;
+    setNote(null);
+    // 이미 듣는 중이거나 마이크를 못 쓰면 누르는 것이 곧 입김이다
+    if (blowing === "on" || blowing === "button") return breeze();
+    if (blowing === "asking") return;
+    setBlowing("asking");
+    const ticket = { stop: () => {} };
+    mic.current = ticket;
+    let quietFor = 0, heard = false, total = 0;
+    const stop = await listenBlow((strength, ms) => {
+      total += ms;
+      if (strength > 0) { heard = true; quietFor = 0; gust(strength, ms); } else quietFor += ms;
+      // 다 불고 조용해졌거나 20초가 지나면 마이크를 끈다
+      if (mic.current && ((heard && quietFor > 5000) || total > 20000)) { hush(); setBlowing("off"); }
+    });
+    // 기다리는 사이에 화면이 바뀌었으면 바로 끈다
+    if (mic.current !== ticket) return stop?.();
+    if (!stop) { mic.current = null; setBlowing("button"); return breeze(); }
+    ticket.stop = stop;
+    setBlowing("on");
+    paint();
+  }
+
+  // 첫 화면을 벗어나거나, 다른 앱으로 가거나, 화면이 사라지면 마이크를 끈다
+  useEffect(() => {
+    const off = () => { hush(); setBlowing((b) => (b === "button" ? b : "off")); };
+    if (phase !== "first") off();
+    const hidden = () => { if (document.hidden) off(); };
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, [phase, hush]);
+  useEffect(() => hush, [hush]);
 
   // 국물을 남기란 말이 없던 답의 조각부터 흐르는 쪽에서 나간다. 절반을 따르면 모두 나간다
   const drift = useCallback(() => {
@@ -291,6 +396,8 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       if (got) {
         try { sessionStorage.setItem(SENT, location.hash); } catch {}
         setFriend(got);
+        setArmed(false);
+        setHit({ n: 0, side: 1 });
         setPhase("received");
         return true;
       }
@@ -322,7 +429,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   // 화면이 바뀌어 누른 단추가 사라지면 초점을 새 화면으로 옮긴다. 열자마자 뜨는 화면에서는 옮기지 않는다
   useEffect(() => {
     if (!touched.current || (document.activeElement && document.activeElement !== document.body)) return;
-    const next = sending ? ".who button" : phase === "tilt" ? ".foot button.text" : phase === "first" ? ".num button" : "h1";
+    const next = sending ? ".who button" : phase === "tilt" ? ".foot button.text" : phase === "first" ? ".acts button:last-child" : "h1";
     const el = section.current?.querySelector<HTMLElement>(next);
     if (el?.tagName === "H1") el.tabIndex = -1;
     el?.focus({ preventScroll: true });
@@ -345,7 +452,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       raf = requestAnimationFrame(function run(t) {
         start ||= t;
         const s = water.current;
-        if (phaseRef.current !== "first" || s.events > 0 || drag.current != null) {
+        if (phaseRef.current !== "first" || s.events > 0 || s.blew || drag.current != null) {
           rest();
           if (phaseRef.current === "first" && drag.current == null) s.theta = 0;
           return paint();
@@ -392,6 +499,46 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     window.addEventListener("devicemotion", on);
     return () => window.removeEventListener("devicemotion", on);
   }, [tilt, finish]);
+
+  const strike = useCallback((side: Side) => setHit((h) => ({ n: h.n + 1, side })), []);
+  // 맞대기 화면에서만 충격을 듣는다
+  const listening = phase === "table" || (phase === "received" && armed);
+  useEffect(() => {
+    if (!listening) return;
+    const feel = knocker(isIos(navigator.userAgent, navigator.maxTouchPoints)), from = performance.now();
+    const on = (e: DeviceMotionEvent) => {
+      const g = e.accelerationIncludingGravity;
+      if (g?.x == null || g.y == null || g.z == null) return;
+      const side = feel({ x: g.x, y: g.y, z: g.z }, e.timeStamp);
+      // 단추를 누른 손의 흔들림은 넘긴다
+      if (side && performance.now() - from > 400) strike(side);
+    };
+    window.addEventListener("devicemotion", on);
+    return () => window.removeEventListener("devicemotion", on);
+  }, [listening, strike]);
+  useEffect(() => () => { clinkSound.current?.close(); clinkSound.current = null; }, []);
+
+  /** 누른 그 자리에서 소리를 열고 센서 허락을 받는다 */
+  function arm() {
+    clinkSound.current ??= saltSound();
+    setHit({ n: 0, side: 1 });
+    const M = window.DeviceMotionEvent as Motion | undefined;
+    setDeaf(!M);
+    M?.requestPermission?.().then((ok) => setDeaf(ok !== "granted"), () => setDeaf(true));
+  }
+
+  function openTable() {
+    if (!bowl) return;
+    const hash = writeSent({ id: bowl.id, poured: Math.max(0.01, 1 - bowl.remain), who: "home", n: Math.random().toString(36).slice(2, 6) });
+    keepMine(hash);
+    arm();
+    setMessage(null);
+    setSending(false);
+    setTable(`${location.origin}${BASE_PATH}/#${hash}`);
+    phaseRef.current = "table";
+    setPhase("table");
+    window.scrollTo(0, 0);
+  }
 
   async function hold() {
     listen();
@@ -454,9 +601,49 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     paint();
   }
 
+  /** 한 번 누르면 한 숟갈, 꾹 누르고 있으면 그릇째 들이켠다 */
+  const take = (ml: number, gulp: boolean) => {
+    setSipped((s) => ({ ml: Math.min(BROTH_ML, s.ml + ml), n: s.n + 1, gulp }));
+    navigator.vibrate?.(gulp ? 40 : 15);
+  };
+  const letGo = () => {
+    clearTimeout(holding.current.wait);
+    clearInterval(holding.current.gulp);
+    holding.current = {};
+  };
+  const press = () => {
+    letGo();
+    touched.current = true;
+    take(SPOON_ML, false);
+    holding.current.wait = window.setTimeout(() => { holding.current.gulp = window.setInterval(() => take(SPOON_ML * 4, true), 320); }, 450);
+  };
+  useEffect(() => letGo, []);
+  useEffect(() => {
+    drunk.current = sipped.ml / BROTH_ML;
+    if (!sipped.n) return;
+    water.current.wave = 7;
+    paint();
+  }, [sipped, paint]);
+
+  /** 남은 국물을 버렸다고 누르면 그릇의 국물이 마저 빠진다 */
+  const toss = () => {
+    const s = water.current, from = s.remain, t0 = performance.now();
+    navigator.vibrate?.(30);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = (now: number) => {
+      const k = still ? 1 : Math.min(1, (now - t0) / 900);
+      if (water.current !== s || phaseRef.current !== "stop") return;
+      s.remain = from * (1 - k);
+      paint();
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTossed(true);
+  };
+
   function again() {
     remember();
-    water.current = { theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 1, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map(), away: new Map(), driftUntil: 0, wave: 2, at: 0, step: 10, show: null, ph: 0 };
+    water.current = { theta: 0, remain: 1, spillUntil: 0, sensor: false, events: 1, upright: 0, buzzed: false, g: UPRIGHT, right: true, gone: new Map(), away: new Map(), driftUntil: 0, wave: 2, at: 0, step: 10, show: null, ph: 0, puffed: new Set(), blew: false, wind: 0, dip: 0, gustUntil: 0, blown: 0 };
     setRemain(1);
     setBowl(null);
     setPreview(false);
@@ -464,11 +651,19 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     setClinks(0);
     setMet(false);
     setSending(false);
+    setTossed(false);
+    letGo();
+    setSipped({ ml: 0, n: 0, gulp: false });
     setMessage(null);
     setMonthly(null);
     setOwn(false);
     setNote(null);
     setSaid("");
+    setArmed(false);
+    setHit({ n: 0, side: 1 });
+    hush();
+    setBlowing("off");
+    setPuffed(false);
     phaseRef.current = "first";
     setPhase("first");
     paint();
@@ -559,6 +754,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     <div key="who" className="who" role="group" aria-label="누구에게 보낼까요" onKeyDown={(e) => { if (e.key === "Escape") setSending(false); }}>
       {(Object.keys(WHO) as Who[]).map((w) => <button type="button" key={w} onClick={() => send(w)}>{WHO[w]}</button>)}
       <button type="button" className="text" onClick={() => setSending(false)}>닫기</button>
+      {phase === "stop" && !message && <button type="button" className="beside" onClick={openTable}>지금 옆에 있어요</button>}
     </div>
   ) : (
     <button type="button" className={kind} onClick={() => setSending(true)}>{label}</button>
@@ -571,20 +767,28 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         <p className="sr" role="status">{phase === "tilt" ? said : phase === "meet" && met ? "짠. 두 그릇이 부딪쳤어요." : ""}</p>
         {/* 결과 화면은 원문 링크를 출처 줄에 둔다. 320px 에서 파 조각 이름표 자리가 난다 */}
         {phase === "first" || phase === "tilt" || (phase === "stop" && bowlful && half) ? <Source url={proof.url} week={proof.week + proof.got} /> : <Source />}
-        {phase !== "received" && pick}
+        {phase !== "received" && phase !== "table" && pick}
 
         {phase === "first" && (
           <>
-            <h1><span className="sr">{item.name} </span>{!item.soup ? <>두고 갈<br />국물이 없어요.</> : news?.moved ? <>그새 남는<br />AI가 바뀌었어요.</> : last == null ? <>국물,<br />두고 갈래요?</> : halOf(last) > 9 ? <>지난번엔 거의 다<br />두고 갔어요.</> : <>지난번엔<br />{halOf(last)}할 두고 갔어요.</>}</h1>
-            <p className="proof proof-source">{own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={`/ramen/${news.id}`}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} />{proof.same && !news ? <a className="unsaid same" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer"><span>저칼로리 AI 답 {proof.same.total}개 중 {proof.same.hit}개가 신라면건면</span><span>{proof.same.kcal}→{proof.same.lowKcal}kcal, 나트륨 {proof.same.mg.toLocaleString("ko-KR")}mg 그대로 <small>{proof.same.span}</small></span></a> : item.soup && proof.leave.diet > proof.leave.spicy && <a className="unsaid" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">국물 덜라는 AI, 저칼로리 라면엔 {proof.leave.diet}곳, 매운 라면엔 {proof.leave.spicy}곳</a>}</>}</p>
+            <h1><span className="sr">{item.name} </span>{puffed && bowlful ? (stayed.length ? <>후—<br />{countWord(stayed.length)} 곳{stayed.length === 1 ? "만" : "이"} 남았어요.</> : <>후—<br />다 날아갔어요.</>) : !item.soup ? <>두고 갈<br />국물이 없어요.</> : news?.moved ? <>그새 남는<br />AI가 바뀌었어요.</> : last == null ? <>국물,<br />두고 갈래요?</> : halOf(last) > 9 ? <>지난번엔 거의 다<br />두고 갔어요.</> : <>지난번엔<br />{halOf(last)}할 두고 갔어요.</>}</h1>
+            <p className="proof proof-source" style={blowing !== "off" && !puffed ? { visibility: "hidden" } : undefined}>{puffed && bowlful ? <><span className="pieces">{stayed.length < bowlful.pieces.length ? "날아간 건 국물 남기란 말이 없던 AI예요." : "모두 남기라고 해서 아무도 안 날아갔어요."}<br /></span><a href={genrankQuestionUrl(bowlful.slug)} rel="noreferrer">{bowlful.ask} 질문, GenRank.com 원문</a></> : own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={`/ramen/${news.id}`}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} />{proof.same && !news ? <a className="unsaid same" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer"><span>AI가 꼽은 저칼로리 건면, 나트륨은 그대로</span><span><small>{proof.same.hit}/{proof.same.total} 답, {proof.same.kcal}→{proof.same.lowKcal}kcal, {proof.same.mg.toLocaleString("ko-KR")}mg, </small><small>{proof.same.span}</small></span></a> : item.soup && proof.leave.diet > proof.leave.spicy && <a className="unsaid" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">국물 덜라는 AI, 저칼로리 라면엔 {proof.leave.diet}곳, 매운 라면엔 {proof.leave.spicy}곳</a>}</>}</p>
             {item.soup && friend && friendItem && <p className="fine waiting">{WHO[friend.who]}에게 온 그릇이 기다려요. 국물을 두고 가면 짠 해요.</p>}
             <div className="num">
               <div className="numhead"><p><span ref={bigWhat}>{item.soup ? "다 마시면 나트륨" : "한 개 나트륨"}</span></p><Daily mg={item.sodiumMg} daily={daily} fill={bar} /></div>
               <strong><span ref={bigNum}>{n(item.sodiumMg)}</span><small>mg</small></strong>
-              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
+              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (sipped.ml > 0 && blowing === "off" ? <><b>국물 {sipped.ml}mL, 나트륨 약 +{n(sipMg(item.sodiumMg, item.share, sipped.ml))}mg</b><br />{sipped.gulp ? "손을 떼면 멈춰요." : "길게 누르면 들이켜요. 물 500mL 어림."}</> : blowing === "asking" || blowing === "on" ? <>{blowing === "on" ? "화면에 대고 후— 불어 보세요." : "마이크를 허락해 주세요."}<br />소리는 세기만 재요. 녹음·전송 없음.</> : blowing === "button" ? "마이크 없이 단추로 불어요." : item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
               {item.soup ? (
                 <>
-                  <button type="button" className="main" onClick={hold}><span className="rock" aria-hidden="true" />그릇 들기</button>
+                  <div className="acts">
+                    <button type="button" className="main spoon" onPointerDown={press} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) take(SPOON_ML, false); }} aria-describedby="spoon-note"><i className="ladle" aria-hidden="true" />한 숟갈</button>
+                    <button type="button" className="main" onClick={blow} aria-describedby="mic-note"><span className="breath" aria-hidden="true"><i /><i /><i /></span>{blowing === "on" ? "눌러서 후" : "후 불기"}</button>
+                    <button type="button" className="main" onClick={hold}><span className="rock" aria-hidden="true" />그릇 들기</button>
+                  </div>
+                  {sipped.n > 0 && <i key={sipped.n} className={sipped.gulp ? "scoop gulp" : "scoop"} aria-hidden="true" />}
+                  <span className="sr" id="spoon-note">누르면 국물 한 숟갈, 길게 누르면 들이켜요.</span>
+                  <span className="sr" id="mic-note">마이크는 불기를 알아채는 데만 써요. 녹음하거나 보내지 않아요.</span>
+                  <p className="sr" role="status">{puffed ? `국물 밑에 녹은 소금 ${item.guess ? "어림" : "약"} ${brothSalt}g. ${stayed.map((p) => shortName(p.ai)).join(", ")} 조각이 남았어요.` : ""}</p>
                   <div className="row">
                     <button type="button" className="text" onClick={sip}>눌러서 따르기</button>
                     {today && (today.id === id ? <button type="button" className="text" onClick={() => restore(today)}>오늘 그릇 보기</button> : <Link className="text" href={`/ramen/${today.id}#bowl`}>오늘 그릇 보기</Link>)}
@@ -636,7 +840,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
                 ) : (
                   <p className="fine swap">{`${halOf(bowl.remain)}할 두고 가니 나트륨은 약 ${n(eat)}mg 드시게 돼요.`}{bowlful.auto && " 이번 주 답은 규칙으로만 골랐어요."}</p>
                 )}
-                <p className="todo">남은 국물은 지금 버리면 끝이에요.</p>
+                <p className="todo" role="status">{tossed ? "버렸어요. 내일 아침엔 소금만 남아요." : <button type="button" className="toss" onClick={toss}>남은 국물, 지금 버렸어요</button>}</p>
                 <p className="fine context"><span className="sr">이 라면 하나를 물은 답이 아니라 </span>{bowlful.spicy ? "추천만 물은 " : ""}{bowlful.ask} 질문의 답이에요. <a href={genrankQuestionUrl(bowlful.slug)} rel="noreferrer">GenRank.com 원문</a></p>
                 {bowlful.other && !friend && <Link className="more" href={`/ramen/${bowlful.other.id}`}>{bowlful.other.ask} 답에선 {countWord(bowlful.other.count)} 곳</Link>}
               </div>
@@ -699,13 +903,43 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         {phase === "received" && friend && friendItem && (
           <>
             <div className="pick"><span><b>{WHO[friend.who]}에게 온 그릇</b></span></div>
-            <h1>나는 {halOf(1 - friend.poured)}할<br />두고 왔어.</h1>
-            <p className="why">{friendItem.name} 국물, 소금으로 치면 약 {friendSalt}g이래.<br />{WHO[friend.who]}도 라면 먹으면 여기 두고 가.</p>
-            {friendItem.mg && friendItem.url && <p className="fine proof-source">{proof.week}에 {friendItem.ask}을 물었을 때는 {friendItem.mg} <a href={friendItem.url} rel="noreferrer">GenRank.com 질문 원문: {friendItem.ask}</a></p>}
-            <SaltBowl salt={friendSalt} label={`보낸 사람의 소금 그릇, 약 ${friendSalt}g, 알 ${grainCount(friendSalt)}개`} />
-            <p className="fine grain">{desk ? "눌러 보거나 마우스로 밀어 보세요." : "톡 친 뒤 흔들어 보세요."} 한 알은 소금 {SALT_MG_PER_GRAIN}mg.</p>
+            {armed ? (
+              <>
+                <h1 className={hit.n ? "clinked" : undefined}>{hit.n ? "짠." : <>폰을 톡,<br />맞대 보세요.</>}</h1>
+                <Meet mine={today?.salt ?? 0} theirs={friendSalt} hit={hit} sound={clinkSound} label={hit.n ? `보낸 사람의 소금 ${friendSalt}g 그릇과 내 그릇이 부딪쳤어요` : today ? `내 소금 그릇, 약 ${today.salt}g` : "아직 빈 내 그릇"} />
+                <div className="two" aria-hidden="true">{hit.n ? <>{[<p key="me">나<b>{today ? `${halOf(today.remain)}할` : "빈 그릇"}</b></p>, <p key="you">{WHO[friend.who]}<b>{halOf(1 - friend.poured)}할</b></p>][hit.side === 1 ? "slice" : "reverse"]()}</> : null}</div>
+              </>
+            ) : (
+              <>
+                <h1>나는 {halOf(1 - friend.poured)}할<br />두고 왔어.</h1>
+                <p className="why">{friendItem.name} 국물, 소금으로 치면 약 {friendSalt}g이래.<br />{WHO[friend.who]}도 라면 먹으면 여기 두고 가.</p>
+                {friendItem.mg && friendItem.url && <p className="fine proof-source">{proof.week}에 {friendItem.ask}을 물었을 때는 {friendItem.mg} <a href={friendItem.url} rel="noreferrer">GenRank.com 질문 원문: {friendItem.ask}</a></p>}
+                <SaltBowl salt={friendSalt} label={`보낸 사람의 소금 그릇, 약 ${friendSalt}g, 알 ${grainCount(friendSalt)}개`} />
+                <p className="fine grain">{desk ? "눌러 보거나 마우스로 밀어 보세요." : "톡 친 뒤 흔들어 보세요."} 한 알은 소금 {SALT_MG_PER_GRAIN}mg.</p>
+              </>
+            )}
             <div className="foot">
-              <button type="button" className="main" onClick={() => { history.replaceState(null, "", location.pathname); window.scrollTo(0, 0); again(); }}>내 국물도 두고 갈게요</button>
+              {!armed ? <button type="button" className="main" onClick={() => { arm(); setArmed(true); window.scrollTo(0, 0); }}>폰 맞대고 짠</button>
+                : <button type="button" className="main" onClick={() => strike(1)}>{hit.n ? "한 번 더 짠" : "눌러서 짠"}</button>}
+              {armed && deaf && <p className="fine" role="status">충격을 읽지 못해요. 눌러서 짠 해요.</p>}
+              <button type="button" className="text" onClick={() => { history.replaceState(null, "", location.pathname); window.scrollTo(0, 0); again(); }}>내 국물도 두고 갈게요</button>
+              <p className="sr" role="status">{armed && hit.n ? "짠." : ""}</p>
+            </div>
+          </>
+        )}
+
+        {phase === "table" && bowl && (
+          <>
+            <h1 className={hit.n ? "clinked" : undefined}>{hit.n ? "짠." : <>찍게 하고,<br />톡 맞대요.</>}</h1>
+            <Code url={table} />
+            <Meet mine={bowl.salt} theirs={null} hit={hit} sound={clinkSound} label={`내 소금 그릇, 약 ${bowl.salt}g`} />
+            <div className="foot">
+              <button type="button" className="main" onClick={() => strike(1)}>눌러서 짠</button>
+              <p className="fine" role="status">{deaf ? "충격을 읽지 못해요. 눌러서 짠 해요." : message}</p>
+              <div className="row">
+                <button type="button" className="text" onClick={() => { keepMine(table.slice(table.indexOf("#") + 1)); share(sendText("home", bowl.remain, bowl.salt, whenWord(bowl.at, Date.now())), table, bowl); }}>주소로 보내기</button>
+                <button type="button" className="text" onClick={() => { setMessage(null); phaseRef.current = "stop"; setPhase("stop"); }}>닫기</button>
+              </div>
             </div>
           </>
         )}

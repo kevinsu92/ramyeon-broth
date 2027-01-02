@@ -6,19 +6,22 @@
    "slug": "food-instant-best-spicy-ramen",
    "text": "요즘 제일 인기 많은 매운 라면 추천해 줘",
    "answers": 24,
-   "withMg": 2
+   "withMg": 2,
+   "boil": 0
   },
   {
    "slug": "food-instant-best-diet-meal",
    "text": "다이어트할 때 먹기 좋은 저칼로리 라면 추천해 줘",
    "answers": 24,
-   "withMg": 2
+   "withMg": 2,
+   "boil": 2
   },
   {
    "slug": "instant-noodles-ready-meals-ko",
    "text": "가장 맛있는 라면과 간편식은?",
    "answers": 24,
-   "withMg": 0
+   "withMg": 0,
+   "boil": 0
   }
  ]
 }

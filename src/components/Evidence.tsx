@@ -6,7 +6,7 @@ import { QUESTIONS } from "@/lib/picks";
 import Source from "./Source";
 import Twins from "./Twins";
 import Bars from "./Bars";
-import { ASKED, CATEGORY_URL, SURVEY, WITH_MG, entityUrl } from "@/lib/survey";
+import { ASKED, CATEGORY_URL, SURVEY, WITH_MG, BOIL, entityUrl } from "@/lib/survey";
 import { fetchedText, formatWeek, genrankQuestionUrl, shortWeek } from "@/lib/genrank";
 
 const n = (v: number) => v.toLocaleString("ko-KR");
@@ -36,7 +36,19 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
         <section id="same">
           <h2>저칼로리라던 라면도 말리면 소금은 같아요</h2>
           <Twins pair={twins} />
-          <p className="cite">저칼로리 라면을 물은 답 {same.total}개 중 {same.hit}개가 신라면건면을 불렀어요. 열량을 물은 답이라 틀린 답은 아니에요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {same.span} 측정, 나트륨과 열량은 식약처 값. 국물 몫은 어림이에요.</p>
+          <p className="cite">저칼로리 라면을 물은 답 {same.total}개 중 {same.hit}개가 신라면건면을 불렀어요. 열량을 물은 답이라 틀린 답은 아니에요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {same.span} 측정, 나트륨과 열량은 <a href={ramen.label.url} rel="noreferrer">식약처 식품영양성분 DB</a> 값. 국물 몫은 어림이에요.</p>
+        </section>
+      )}
+      {ramen.soup && (
+        <section id="next">
+          <h2>남은 국물은 지금 버리면 끝이에요</h2>
+          <ul className="next">
+            <li><b>지금 손으로</b> 폰을 기울이면 국물이 흘러 나가고, 라면 식히듯 후 불면 국물에 녹은 소금이 몇 g인지 드러나요.</li>
+            <li><b>내일 아침</b> 아침 8시 달력 일정을 만들면 두고 간 국물이 마른 소금 그릇으로 남아 있어요.</li>
+            <li><b>다음 라면</b> 첫 화면에 지난번에 두고 간 만큼이 자국으로 남아요.</li>
+            <li><b>식구에게</b> 내 그릇을 주소로 보내면, 받은 사람이 국물을 두고 갈 때 두 그릇이 짠 해요.</li>
+            <li><b>옆에 있으면</b> QR을 찍고 폰 두 대를 톡 맞대요.</li>
+          </ul>
         </section>
       )}
       <section id="survey">
@@ -49,6 +61,15 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
         <a className="brand" href={CATEGORY_URL} rel="noreferrer">GenRank.com 라면 및 간편식 순위</a>
         {entityUrl(ramen.id) && <a className="brand" href={entityUrl(ramen.id)!} rel="noreferrer">GenRank.com의 {ramen.name} 페이지</a>}
       </section>
+
+      {ramen.soup && (
+        <section id="boil">
+          <h2>면을 따로 삶으라는 말은 답 {ASKED}개 중 {BOIL}개였어요</h2>
+          <p>그마저 기름을 덜려는 말이었어요. 그런데 <a href="http://www.mdtoday.co.kr/news/articleView.html?idxno=313363" rel="noreferrer">2018년 실험을 전한 기사</a>를 보면, 면을 따로 삶아 첫 물을 버리고 끓인 라면은 국물까지 다 먹어도 나트륨이 1,890mg에서 1,645mg으로 13% 적었어요.</p>
+          <p><b>다음 라면은 면을 따로 삶고, 국물은 두고 가세요.</b></p>
+          <p className="cite">라면 한 종류를 잰 실험이고 원논문은 확인하지 못했어요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {span} 측정</p>
+        </section>
+      )}
 
       <section>
         <h2>{saidIn("food-instant-best-diet-meal") > saidIn("food-instant-best-spicy-ramen") ? "저칼로리를 물으면 AI가 국물 얘기를 더 해요" : "국물이나 스프를 덜 먹으라고 한 AI"}</h2>
@@ -77,7 +98,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
         </section>
       )}
 
-      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><h2>{f.line}</h2><p>{f.decision}</p><p className="cite">{f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></section>)}
+      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><h2>{f.line}</h2><p>{f.decision}</p><p className="cite"><a href={f.id === "dry-broth" ? kca[0].url : ramen.label.url} rel="noreferrer">{f.id === "dry-broth" ? "소비자원 시험 원문" : "식약처 DB 원문"}</a> {f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></section>)}
 
       <details>
         <summary>AI별, 주별로 보기</summary>
@@ -130,7 +151,7 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
         <p>
           {guess ? `컵라면은 잰 값을 찾지 못해서 2013년 논문이 대학 학생식당 라면을 잰 ${Math.round(share * 100)}%를 빌려 어림했어요.` : `국물에 든 몫은 약 ${Math.round(share * 100)}%예요.`}
           {ramen.brothShare?.basis === "shinGunmyun" && " 2019년에 잰 값이라 지금 파는 제품과는 다를 수 있어요."}
-          {" "}<a href={kca[0].url} rel="noreferrer">2019년 소비자원 시험</a>과 <a href={kca[2].url} rel="noreferrer">2013년 학술지 조사</a>를 보면 시험마다 값이 달라요.
+          {" "}<a href={kca[0].url} rel="noreferrer">2019년 소비자원 시험</a>과 <a href={kca[2].url} rel="noreferrer">2013년 학술지 조사</a>를 보면 시험마다 값이 달라요. <a href="https://www.segye.com/newsView/20261214509181" rel="noreferrer">2018년 실험을 옮긴 기사</a>에서는 끓인 뒤 국물에 54%가 있었어요. 그 값이라면 두고 가서 줄이는 양은 위의 수보다 적어요.
           화면의 국물은 흉내라서 실제로 두고 간 양은 재지 않아요. 소금 g은 나트륨을 모두 소금으로 친 값이고 마른 그릇도 그림이에요.
         </p>
       )}

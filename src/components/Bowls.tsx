@@ -186,3 +186,73 @@ export function Clink({ salts, go, onHit, label }: { salts: [number, number]; go
 
   return <canvas ref={canvas} className="clink" role="img" aria-label={label} />;
 }
+
+/** 폰을 맞대는 화면. theirs 가 null 이면 보내는 쪽: 맞은 쪽으로 내 그릇이 건너간다.
+ *  받는 쪽: 맞은 쪽에서 보낸 사람의 그릇이 들어와 짠. 서버가 없어 두 폰은 각자 자기 충격만 안다 */
+export function Meet({ mine, theirs, hit, sound, label }: { mine: number; theirs: number | null; hit: { n: number; side: 1 | -1 }; sound: React.RefObject<SaltSound | null>; label: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const bowls = useRef({ mine: [] as Rolling[], theirs: [] as Rolling[] });
+  const guest = theirs != null;
+
+  /** x 는 그릇 가운데의 자리(화면 가운데가 0, 바깥 반지름이 1). null 은 화면 밖 */
+  const paint = useCallback((me: number, you: number | null) => {
+    const el = canvas.current, c = el?.getContext("2d");
+    if (!el || !c) return;
+    const r = window.devicePixelRatio || 1, w = el.clientWidth, h = el.clientHeight;
+    if (el.width !== Math.round(w * r) || el.height !== Math.round(h * r)) { el.width = Math.round(w * r); el.height = Math.round(h * r); }
+    const k = (w / 2 - EDGE) / (2 + APART) / (R + 16);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, el.width, el.height);
+    c.setTransform(r * k, 0, 0, r * k, (r * w) / 2, (r * h) / 2);
+    dryBowl(c, me * (R + 16), 0, R, bowls.current.mine);
+    if (you != null) dryBowl(c, you * (R + 16), 0, R, bowls.current.theirs);
+  }, []);
+
+  useEffect(() => { bowls.current = { mine: rolling(mine, R), theirs: rolling(theirs ?? 0, R) }; }, [mine, theirs]);
+
+  useEffect(() => {
+    const m = bowls.current, d = hit.side, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 그릇이 화면 밖으로 다 나가는 거리(바깥 반지름의 배수)
+    const away = 5;
+    const rest = () => paint(hit.n && guest ? -d : 0, hit.n && guest ? d : null);
+    if (!hit.n || still) {
+      if (hit.n) { sound.current?.clink(); navigator.vibrate?.(40); }
+      rest();
+      window.addEventListener("resize", rest);
+      return () => window.removeEventListener("resize", rest);
+    }
+    // 부딪친 순간 알이 튄다
+    knock(m.mine, d * R, 0, 900, 110);
+    if (!guest) { sound.current?.clink(); navigator.vibrate?.(40); }
+    let start = 0, last = 0, met = false, raf = 0;
+    raf = requestAnimationFrame(function step(t) {
+      start ||= t; last ||= t;
+      const ms = t - start, dt = Math.min(0.033, Math.max(0.001, (t - last) / 1000));
+      last = t;
+      let me = 0, you: number | null = null;
+      if (guest) {
+        const k = Math.min(1, ms / 380), u = ms / 380 - 1;
+        if (k === 1 && !met) {
+          met = true;
+          knock(m.mine, d * (R + 16), 0, 900, 110); knock(m.theirs, -d * (R + 16), 0, 900, 110);
+          sound.current?.clink(); navigator.vibrate?.(40);
+        }
+        const gap = u <= 0 || u > 2.5 ? 0 : 0.07 * Math.abs(Math.sin(u * 5)) * Math.exp(-u * 2.6);
+        me = -d * Math.min(1, ms / 200) * (1 + gap);
+        you = d * (1 + gap + (1 - k * k * k) * away);
+      } else {
+        // 건너갔다가 2초 뒤 돌아온다
+        const out = ms < 100 ? 0 : ms < 500 ? ((ms - 100) / 400) ** 3 : ms < 2000 ? 1 : Math.max(0, 1 - (ms - 2000) / 500) ** 3;
+        me = d * out * away;
+      }
+      let hits = 0, slide = 0, awake = false;
+      for (const g of [m.mine, m.theirs]) { const h = roll(g, R, 0, 0, dt); hits += h.hits; slide += h.slide; awake ||= h.awake; }
+      sound.current?.play(hits, slide);
+      paint(me, you);
+      raf = ms < 2600 || awake ? requestAnimationFrame(step) : 0;
+    });
+    return () => { cancelAnimationFrame(raf); sound.current?.play(0, 0); };
+  }, [hit, guest, paint, sound]);
+
+  return <canvas ref={canvas} className="clink" role="img" aria-label={label} />;
+}

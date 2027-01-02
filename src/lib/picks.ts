@@ -52,3 +52,6 @@ export function toAsked(r: QuestionResults): AskedWeek {
 
 /** 이 조건에 맞는 이름을 부른 AI */
 export const calledIn = (week: AskedWeek, test: (name: string) => boolean) => week.answers.filter((a) => a.names.some(test)).map((a) => a.ai);
+
+/** 면을 따로 삶아 첫 물을 버리라고 적은 답인지 */
+export const saysBoil = (text: string) => /데[치쳐친칠]|면.{0,14}(따로|먼저|한 ?번).{0,14}(삶|끓)|(삶|끓)은 ?(첫 )?물.{0,10}(버|따라)/.test(text);

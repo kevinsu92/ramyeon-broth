@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 import { DEFAULT_ID } from "@/lib/ramen";
 
 export const revalidate = 21600;
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = { alternates: { canonical: "/" }, openGraph: { siteName: "라면 국물 두고 가", locale: "ko_KR", type: "website", url: "/" } };
 
 export default async function Page() {
   return (

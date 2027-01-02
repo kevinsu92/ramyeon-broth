@@ -44,7 +44,7 @@ export function enamel(x: Ctx, w: number, h: number, rim: number, unit = 1) {
 }
 
 /** 손으로 만든 결. wave 는 출렁임(px), phase 는 그 때 */
-export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean }
+export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean; wind?: number; dip?: number; salt?: { g: number; label: string } }
 const ripple = (x: number, amp: number, phase: number) => amp * (Math.sin(x / 41 + phase) * 0.7 + Math.sin(x / 17 - phase * 1.6) * 0.3);
 
 /** 손으로 썬 파 한 토막: 고르지 않은 고리 두 겹 */
@@ -224,8 +224,10 @@ export const rimOf = (h: number) => Math.round(h * (h < 700 ? 0.44 : 0.38));
 /** 화면이 곧 그릇이다. remain 은 화면에 남은 국물, spilling 이면 낮은 모서리로 흘러 나간다 */
 /** AI 한 곳이 파 조각 하나. since 가 있으면 그때부터 모서리로 떠내려간다 */
 /** away 는 첫 화면의 미리 보기로, 0 이면 제자리 1 이면 그릇 밖. 이름표를 단 채 미끄러져 나갔다가 돌아온다 */
-export interface Piece { label: string; since?: number; away?: number }
+export interface Piece { label: string; since?: number; away?: number; puff?: boolean }
 export const DRIFT_MS = 600;
+/** 입김에 날아가는 시간 */
+export const PUFF_MS = 800;
 
 const ease = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const PEEK = { gap: 150, move: 700, all: 2450 };
@@ -237,14 +239,14 @@ export function peek(t: number, order: number): number {
 }
 export const peekLean = (t: number) => 6 * Math.min(ease(t / 300), 1 - ease((t - PEEK_MS + PEEK.move) / PEEK.move));
 
-function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, number], names: boolean, right: boolean, now: number, floor: number, inside: boolean, bob = 0) {
+function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, number], names: boolean, right: boolean, now: number, floor: number, inside: boolean, bob = 0, lift = false) {
   const rim = rimOf(h);
   c.font = "700 13px 'Pretendard Variable', system-ui, sans-serif";
   c.textAlign = "center";
   c.lineCap = "round";
   const taken: { x: number; y: number; half: number }[] = [];
   list.forEach((p, i) => {
-    const k = p.since == null ? 0 : (now - p.since) / DRIFT_MS;
+    const k = p.since == null ? 0 : (now - p.since) / (p.puff ? PUFF_MS : DRIFT_MS);
     if (k >= 1) return;
     // 글과 같은 가운데 430px 안에 둔다. 떠내려가는 끝은 창 가장자리
     const col = Math.min(w, 430);
@@ -252,18 +254,22 @@ function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, num
     const fx = x / w;
     // 국물이 없어도 바닥에 남는다. 아래 단추에 가리지 않게 올려 둔다
     let y = Math.max(rim + 10, Math.min(floor - 14, h - (level[0] + (level[1] - level[0]) * fx)));
-    if (k > 0) { x += ((right ? w + 40 : -40) - x) * k; y += 140 * k * k; }
+    let spin = 0;
+    // 입김: 가운데에서 바깥으로, 위로 휙 떠올라 돌며 날아간다
+    if (k > 0 && p.puff) { x += (x < w / 2 ? -1 : 1) * w * 0.75 * k; y -= Math.sin(k * 2.4) * (130 + (i % 3) * 45); spin = k * (i % 2 ? 9 : -9); }
+    else if (k > 0) { x += ((right ? w + 40 : -40) - x) * k; y += 140 * k * k; }
     // 국물 위에서 조금씩 오르내린다
     y += Math.sin(bob * 0.9 + i * 1.7) * 1.8;
     // 이름표의 자리는 제자리에서 정하고, 나간 만큼만 옮긴다
     const slid = ((right ? w + 60 : -60) - x) * (p.away ?? 0);
     c.fillStyle = "rgba(60,12,0,.22)";
     c.beginPath(); c.ellipse(x + slid + 2, y + (inside ? 11 : 8), inside ? 17 : 12, inside ? 4 : 3, 0, 0, 7); c.fill();
-    scallion(c, x + slid, y, inside ? 18 : 12, inside ? 10 : 7, i % 2 ? 0.3 : -0.3, i + 1, inside ? 7 : 5);
+    scallion(c, x + slid, y, inside ? 18 : 12, inside ? 10 : 7, (i % 2 ? 0.3 : -0.3) + spin, i + 1, inside ? 7 : 5);
     if (!names || k > 0) return;
     // 국물이 입구 가까이면 글이 위쪽 숫자에 겹치므로 아래(국물 위)에 적는다
     // 다 두고 간 화면은 바탕이 흰 법랑이라 늘 위에 검은 글씨로 적는다
-    const up = inside || y > rim + 70;
+    // 국물이 팬 동안에는 버틴 조각의 이름표를 위로 올려 소금 글과 겹치지 않게 한다
+    const up = inside || lift || y > rim + 70;
     // 작은 화면의 첫 화면은 국물 위의 글까지 자리가 좁아 이름표를 당겨 적는다
     const tight = !up && floor - rim < 75;
     const far = tight ? 17 + (i % 2) * 15 : 24 + (i % 2) * 20;
@@ -292,7 +298,7 @@ function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, num
 }
 
 export function draw(c: Ctx, w: number, h: number, theta: number, remain: number, spilling: boolean, t: number, list: Piece[] = [], names = false, right = true, inside = false, floor = h - 230, clear = 0, mark: number | null = null, look: Look = {}) {
-  const { wave = 2, phase = 0, steam = false } = look;
+  const { wave = 2, phase = 0, steam = false, wind = 0, dip = 0, salt } = look;
   const rim = rimOf(h);
   if (inside) {
     c.fillStyle = C.enamel;
@@ -315,17 +321,19 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
     c.lineCap = "round";
     const col = Math.min(w, 430), tall = Math.min(96, rim - clear - 14);
     [0.16, 0.38, 0.61, 0.84].forEach((fx, k) => {
-      const x0 = (w - col) / 2 + col * fx;
+      // 불면 김이 옆으로 밀려나며 흩어진다
+      const push = wind * (fx < 0.5 ? -1 : 1) * 90;
+      const x0 = (w - col) / 2 + col * fx + push * 0.4;
       // 한 가닥이 태어나 올라가며 사라지는 때. 가닥마다 어긋난다
       const age = (phase * 0.11 + k * 0.27) % 1, fade = Math.sin(age * Math.PI);
       const base = rim - 4 - age * tall * 0.3, len = tall * (0.55 + age * 0.15);
       // 넓고 옅은 겹 위에 좁은 겹을 얹어 흐린 가장자리를 낸다
       for (const [width, alpha] of [[14, 0.14], [8, 0.22], [3, 0.5]] as const) {
         const g = c.createLinearGradient(0, base, 0, base - len);
-        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(255,255,255,${(alpha * fade * 1.5).toFixed(3)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(255,255,255,${(alpha * fade * 1.5 * (1 - wind * 0.7)).toFixed(3)})`); g.addColorStop(1, "rgba(255,255,255,0)");
         c.strokeStyle = g; c.lineWidth = width * (0.6 + age * 0.6);
         c.beginPath();
-        for (let t = 0; t <= 1.001; t += 0.06) c.lineTo(x0 + Math.sin(t * 3.4 - phase * 0.5 + k * 2) * (1 + t * 7), base - t * len);
+        for (let t = 0; t <= 1.001; t += 0.06) c.lineTo(x0 + Math.sin(t * 3.4 - phase * 0.5 + k * 2) * (1 + t * 7) + push * t * t, base - t * len * (1 - wind * 0.4));
         c.stroke();
       }
     });
@@ -336,6 +344,38 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
   const [a, b] = level;
   // 파 자리는 AI 의 것이라 장식 고리는 그리지 않는다
   if (remain > 0.001) broth(c, w, h, h - a, h - b, Math.min(1, remain), 1, false, wave, phase, steam ? floor - (h - Math.max(a, b)) : Infinity);
+  // 입김에 국물이 밀려나 움푹 팬다. 드러난 바닥에 이 국물에 녹은 소금이 보인다. 알 하나는 소금 5mg
+  // 위의 글과 아래 나트륨 수 사이에서만 팬다
+  const top = Math.max(h - Math.max(a, b) - 4, clear + 4);
+  const deep = Math.max(0, Math.min(150, floor - top - 6)) * dip;
+  const from = w * 0.03, span = w * 0.94;
+  const sink = (x: number) => (deep && x > from && x < from + span ? deep * Math.sin((Math.PI * (x - from)) / span) ** 0.45 : 0);
+  if (deep > 1 && salt) {
+    c.save();
+    c.beginPath();
+    for (let x = from; x <= from + span; x += 4) c.lineTo(x, top + sink(x) + ripple(x, wave * 0.6, phase));
+    c.lineTo(from + span, top - 8); c.lineTo(from, top - 8);
+    c.closePath();
+    c.fillStyle = C.stoneware;
+    c.fill();
+    c.strokeStyle = C.brothShine; c.lineWidth = 5; c.lineJoin = "round"; c.stroke();
+    c.clip();
+    const rnd = seeded(41);
+    for (let i = 0; i < grainCount(salt.g); i++) {
+      // 알은 바닥 가까이에 쌓인다
+      const x = from + span * rnd(), y = top + sink(x) * (1 - rnd() ** 2.2 * 0.92) - 3, side = 2 + rnd() * rnd() * 4;
+      c.fillStyle = rnd() < 0.3 ? C.saltShade : C.salt;
+      c.fillRect(x, y - side, side, side);
+    }
+    if (deep > 44) {
+      c.font = "800 15px 'Pretendard Variable', system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+      const y = top + Math.max(34, deep * 0.55);
+      c.strokeStyle = C.stonewareEdge; c.lineWidth = 6; c.strokeText(salt.label, w / 2, y);
+      c.fillStyle = "#fff"; c.fillText(salt.label, w / 2, y);
+    }
+    c.restore();
+  }
   // 따르는 동안의 목표: 절반 선. 수면이 선에 닿으면 초록 실선으로 바뀐다
   if (look.goal) {
     const y = h - 0.5 * (h - rim), done = remain <= 0.5 + 1e-9;
@@ -358,7 +398,7 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
     c.restore();
   }
   // 이름표가 줄기에 가리지 않게 파는 따르는 줄기 다음에 그린다
-  const onions = () => pieces(c, w, h, list, level, names, right, t, floor, inside, phase);
+  const onions = () => pieces(c, w, h, list, level, names, right, t, floor, inside, phase, dip > 0.3);
   if (!spilling || remain <= 0.001) return onions();
   const edge = right ? w - 9 : 9, y = h - (right ? b : a);
   const inward = right ? -1 : 1;

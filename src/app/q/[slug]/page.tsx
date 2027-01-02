@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: week.text,
     description: `“${week.text}”에 AI ${week.answers.length}곳이 답한 라면을 모으고, 값을 확인한 것은 한 개 나트륨을 붙였어요. ${slug === "food-instant-best-spicy-ramen" ? "국물을 남길지는 묻지 않은 질문이에요. " : ""}GenRank.com ${formatWeek(week.week)}.`,
     alternates: { canonical: `/q/${slug}` },
+    openGraph: { siteName: "라면 국물 두고 가", locale: "ko_KR", type: "website", url: `/q/${slug}` },
   };
 }
 

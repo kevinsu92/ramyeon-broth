@@ -44,6 +44,11 @@ const round10 = (n: number) => Math.round(n / 10) * 10;
 export const leftMg = (sodiumMg: number, share: number, remain: number) => round10(sodiumMg * share * (1 - remain));
 /** 드실 나트륨(mg) */
 export const eatMg = (sodiumMg: number, share: number, remain: number) => round10(sodiumMg * (1 - share * (1 - remain)));
+/** 라면 끓이는 물과 숟갈 한 번의 어림(mL) */
+export const BROTH_ML = 500, SPOON_ML = 10;
+/** 국물 ml 를 마셨을 때의 나트륨(mg). 국물 몫을 물 전체에 고르게 녹은 것으로 어림한다 */
+export const sipMg = (sodiumMg: number, share: number, ml: number) => Math.round((sodiumMg * share * Math.min(ml, BROTH_ML)) / BROTH_ML);
+
 /** 두고 간 나트륨을 소금으로 치면(g, 소수 한 자리) */
 export const saltG = (mg: number) => Math.round((mg * 2.54) / 100) / 10;
 

@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "새로 불린 라면",
   description: "지난 두 주에는 없다가 가장 최근 AI 답에 나온 라면이에요. 그릇에 담아 국물을 두고 가 보세요. 출처: GenRank.com",
   alternates: { canonical: "/new" },
+  openGraph: { siteName: "라면 국물 두고 가", locale: "ko_KR", type: "website", url: "/new" },
 };
 
 export default async function Page() {
