@@ -47,7 +47,7 @@ export const eatMg = (sodiumMg: number, share: number, remain: number) => round1
 /** 라면 끓이는 물과 숟갈 한 번의 어림(mL) */
 export const BROTH_ML = 500, SPOON_ML = 10;
 /** 국물 ml 를 마셨을 때의 나트륨(mg). 국물 몫을 물 전체에 고르게 녹은 것으로 어림한다 */
-export const sipMg = (sodiumMg: number, share: number, ml: number) => Math.round((sodiumMg * share * Math.min(ml, BROTH_ML)) / BROTH_ML);
+export const sipMg = (sodiumMg: number, share: number, ml: number, broth = BROTH_ML) => Math.round((sodiumMg * share * Math.min(ml, broth)) / broth);
 
 /** 두고 간 나트륨을 소금으로 치면(g, 소수 한 자리) */
 export const saltG = (mg: number) => Math.round((mg * 2.54) / 100) / 10;
@@ -106,7 +106,7 @@ export function readReply(hash: string, known: (id: string) => boolean): { got: 
   const id = q.get("a") ?? "", m = Number(q.get("m"));
   return got && known(id) && Number.isInteger(m) && m >= 5 && m <= 100 ? { got, theirs: { id, poured: m / 100 } } : null;
 }
-export const replyText = (remain: number) => `짠. 나도 라면 국물 ${halOf(remain)}할 두고 왔어.`;
+export const replyText = (remain: number, food = "라면") => `짠. 나도 ${food} 국물 ${halOf(remain)}할 두고 왔어.`;
 
 /** 보내는 글의 때. 한 시간 안이면 "방금", 지난밤(저녁 5시부터 새벽 5시 전)이면 "어젯밤", 그 밖에는 적지 않는다 */
 export function whenWord(at: number, now: number): "방금 " | "어젯밤 " | "" {
@@ -115,7 +115,7 @@ export function whenWord(at: number, now: number): "방금 " | "어젯밤 " | ""
   return at >= from && at < to ? "어젯밤 " : "";
 }
 
-export const sendText = (who: Who, remain: number, salt: number, when = "") => `나 ${when}라면 국물 ${halOf(remain)}할 두고 왔어. 소금으로 약 ${salt}g이래. ${WHO[who]}도 라면 먹으면 여기 두고 가.`;
+export const sendText = (who: Who, remain: number, salt: number, when = "", food = "라면") => `나 ${when}${food} 국물 ${halOf(remain)}할 두고 왔어. 소금으로 약 ${salt}g이래. ${WHO[who]}도 ${food} 먹으면 여기 두고 가.`;
 
 // ---------- 두고 온 그릇의 기록. 이 브라우저에만 남는다 ----------
 /** kept 는 절반 넘게 따른 날 그릇에 남아 있던 AI. 다음에 열 때 지금과 견준다 */

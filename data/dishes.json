@@ -1,0 +1,96 @@
+{
+ "checkedOn": "2027-01-02",
+ "shareSource": {
+  "title": "서울 국물음식 나트륨 조사, 영양과 건강 저널 2020",
+  "url": "https://e-jnh.org/DOIx.php?id=10.4163%2Fjnh.2020.53.6.663",
+  "soup": "국은 65.2~66.7%",
+  "noodle": "면류는 48.7~56.7%"
+ },
+ "items": [
+  {
+   "id": "gukbap",
+   "name": "국밥",
+   "grams": 800,
+   "unit": "g",
+   "per100": 288,
+   "sodiumMg": 2304,
+   "share": 0.65,
+   "kind": "soup",
+   "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=D301-004000000-0001&foodCd=D301-004000000-0001&searchDetailMode="
+  },
+  {
+   "id": "jjamppong",
+   "name": "짬뽕",
+   "grams": 1000,
+   "unit": "mL",
+   "per100": 195,
+   "sodiumMg": 1950,
+   "share": 0.49,
+   "kind": "noodle",
+   "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=D403-172000000-0001&foodCd=D403-172000000-0001&searchDetailMode="
+  },
+  {
+   "id": "udon",
+   "name": "우동",
+   "grams": 800,
+   "unit": "mL",
+   "per100": 270,
+   "sodiumMg": 2160,
+   "share": 0.49,
+   "kind": "noodle",
+   "url": "https://various.foodsafetykorea.go.kr/nutrient/general/food/detail.do?searchFoodCd=D403-164000000-0001&foodCd=D403-164000000-0001&searchDetailMode="
+  }
+ ],
+ "gukbap": {
+  "slug": "korean-dining-gukbap",
+  "question": "국밥 맛집 추천해 줘",
+  "week": "2026-12-27",
+  "answers": [
+   {
+    "ai": "Claude",
+    "leave": false,
+    "names": [
+     "1953형제돼지국밥 본점",
+     "70년전통할매국밥"
+    ]
+   },
+   {
+    "ai": "Gemini",
+    "leave": false,
+    "names": [
+     "농민백암순대",
+     "화목순대국",
+     "옥동식"
+    ]
+   },
+   {
+    "ai": "GPT",
+    "leave": false,
+    "names": []
+   },
+   {
+    "ai": "구글 AI 개요",
+    "leave": false,
+    "names": [
+     "농민백암순대 본점",
+     "광화문국밥",
+     "함경도찹쌀순대"
+    ]
+   },
+   {
+    "ai": "네이버 AI 탭",
+    "leave": false,
+    "names": []
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "leave": false,
+    "names": [
+     "구전국밥",
+     "정짓간",
+     "옥동식 본점"
+    ]
+   }
+  ]
+ }
+}

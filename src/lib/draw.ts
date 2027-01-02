@@ -44,7 +44,7 @@ export function enamel(x: Ctx, w: number, h: number, rim: number, unit = 1) {
 }
 
 /** 손으로 만든 결. wave 는 출렁임(px), phase 는 그 때 */
-export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean; wind?: number; dip?: number; salt?: { g: number; label: string } }
+export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean; wind?: number; dip?: number; salt?: { g: number; label: string }; rice?: boolean }
 const ripple = (x: number, amp: number, phase: number) => amp * (Math.sin(x / 41 + phase) * 0.7 + Math.sin(x / 17 - phase * 1.6) * 0.3);
 
 /** 손으로 썬 파 한 토막: 고르지 않은 고리 두 겹 */
@@ -84,8 +84,22 @@ function noodles(c: Ctx, len: number, unit: number, deep: number, phase = 0) {
   c.globalAlpha = 1;
 }
 
+/** 국밥은 면 대신 밥알이 비친다 */
+function grains(c: Ctx, len: number, unit: number, deep: number, phase = 0) {
+  const room = Math.min(92, deep - 40) * unit;
+  if (room < 22 * unit) return;
+  const s = seeded(57);
+  c.fillStyle = "#f6dfae";
+  for (let i = 0; i < 150; i++) {
+    const heap = Math.floor(s() * 8), x = ((heap + 0.5) * len) / 8 + (s() - 0.5) * 74 * unit + Math.sin(phase * 0.35 + heap) * 3, y = 20 * unit + s() * (room - 16 * unit);
+    c.globalAlpha = 0.34 + s() * 0.4;
+    c.beginPath(); c.ellipse(x, y, 5.5 * unit, 2.8 * unit, s() * 3.14, 0, 6.283); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+
 /** 국물. left, right 는 양 끝의 수면 높이(화면 위에서부터 y). amount 0~1 은 건더기 수를 정합니다 */
-export function broth(x: Ctx, w: number, h: number, left: number, right: number, amount = 1, unit = 1, rings = true, amp = 0, phase = 0, deep = Infinity) {
+export function broth(x: Ctx, w: number, h: number, left: number, right: number, amount = 1, unit = 1, rings = true, amp = 0, phase = 0, deep = Infinity, rice = false) {
   const len = Math.hypot(w, right - left);
   x.save();
   // 뒤쪽 물결 한 겹. 앞 수면보다 조금 높고 옅어 그릇의 깊이가 보인다
@@ -122,7 +136,7 @@ export function broth(x: Ctx, w: number, h: number, left: number, right: number,
   sheen.addColorStop(0, "rgba(255,196,120,.26)"); sheen.addColorStop(1, "rgba(255,196,120,0)");
   x.fillStyle = sheen;
   x.fillRect(-8, 8 * unit, len + 16, 66 * unit);
-  noodles(x, len, unit, deep, phase);
+  (rice ? grains : noodles)(x, len, unit, deep, phase);
 
   // 기름: 납작한 타원. 수면 아래 15~60px 에만
   const oil = seeded(11);
@@ -298,7 +312,7 @@ function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, num
 }
 
 export function draw(c: Ctx, w: number, h: number, theta: number, remain: number, spilling: boolean, t: number, list: Piece[] = [], names = false, right = true, inside = false, floor = h - 230, clear = 0, mark: number | null = null, look: Look = {}) {
-  const { wave = 2, phase = 0, steam = false, wind = 0, dip = 0, salt } = look;
+  const { wave = 2, phase = 0, steam = false, wind = 0, dip = 0, salt, rice } = look;
   const rim = rimOf(h);
   if (inside) {
     c.fillStyle = C.enamel;
@@ -343,7 +357,7 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
   if (inside && remain > 0.001) level = [Math.max(level[0], h - floor + 16), Math.max(level[1], h - floor + 16)];
   const [a, b] = level;
   // 파 자리는 AI 의 것이라 장식 고리는 그리지 않는다
-  if (remain > 0.001) broth(c, w, h, h - a, h - b, Math.min(1, remain), 1, false, wave, phase, steam ? floor - (h - Math.max(a, b)) : Infinity);
+  if (remain > 0.001) broth(c, w, h, h - a, h - b, Math.min(1, remain), 1, false, wave, phase, steam ? floor - (h - Math.max(a, b)) : Infinity, rice);
   // 입김에 국물이 밀려나 움푹 팬다. 드러난 바닥에 이 국물에 녹은 소금이 보인다. 알 하나는 소금 5mg
   // 위의 글과 아래 나트륨 수 사이에서만 팬다
   const top = Math.max(h - Math.max(a, b) - 4, clear + 4);

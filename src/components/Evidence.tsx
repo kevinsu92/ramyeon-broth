@@ -4,6 +4,7 @@ import { countWord, shortName } from "@/lib/words";
 import { leftMg, saltG } from "@/lib/broth";
 import { QUESTIONS } from "@/lib/picks";
 import Source from "./Source";
+import { DISHES } from "@/lib/dishes";
 import Twins from "./Twins";
 import Bars from "./Bars";
 import { ASKED, CATEGORY_URL, SURVEY, WITH_MG, BOIL, entityUrl } from "@/lib/survey";
@@ -32,6 +33,11 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
   return (
     <div className="doc">
       <Source />
+      <section id="dishes">
+        <h2>라면 말고 다른 국물도 두고 갈 수 있어요</h2>
+        <p>{DISHES.map((d) => <Link key={d.id} href={`/dish/${d.id}`}>{d.name} {n(d.sodiumMg)}mg </Link>)}</p>
+        <p className="cite">한 그릇 기준 식약처 식품영양성분 DB 값이에요.</p>
+      </section>
       {same && twins && (
         <section id="same">
           <h2>저칼로리라던 라면도 말리면 소금은 같아요</h2>
