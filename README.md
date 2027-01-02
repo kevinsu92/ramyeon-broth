@@ -4,7 +4,7 @@
 
 라면을 다 먹고 국물을 마실지 망설이는 사람이, 그 자리에서 폰을 기울여 국물을 두고 가고 덜 먹은 나트륨을 보는 휴대폰 화면입니다.
 
-**[지금 기울여 보기 →](https://kevinsu92.github.io/ramyeon-broth/)** 설치와 가입 없이 바로 됩니다. [시연 영상](https://youtu.be/IM71lHPpGCA)의 앱 화면은 배포본 녹화이고 폰 틀과 국물, 자막은 영상에서 덧그렸습니다.
+**[지금 기울여 보기 →](https://kevinsu92.github.io/ramyeon-broth/)** 설치와 가입 없이 바로 됩니다. [시연 영상](https://youtu.be/sUmmWHh9ELM)의 앱 화면은 배포본 녹화이고 폰 틀과 쏟아지는 국물, 자막은 영상에서 덧그렸습니다.
 
 <img src="public/screenshots/first.png" width="240" alt="첫 화면. 국물, 두고 갈래요?"> <img src="public/screenshots/tilt.png" width="240" alt="폰을 기울여 국물을 따르는 중"> <img src="public/screenshots/card.png" width="240" alt="가족에게 보내는 그림. 마른 그릇에 안 마신 소금이 남아 있고, AI에게 라면을 물은 답 72개 중 68개는 나트륨이 몇 mg인지 안 적었다고 적혀 있다">
 
