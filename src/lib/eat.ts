@@ -15,7 +15,7 @@ export interface Tool { x: number; y: number; scale: number; alpha: number }
 
 /** 수저 끝의 자리. surf 는 국물 면의 y */
 export function toolAt(t: number, kind: Bite, w: number, h: number, surf: number): Tool {
-  const cx = w * 0.48, start = { x: w * 0.86, y: surf - 150 }, dip = surf + (kind === "noodle" ? 16 : 26), top = surf - (kind === "noodle" ? 168 : 96), mouth = h * 0.8;
+  const cx = w * 0.48, start = { x: w * 0.86, y: surf - 100 }, dip = surf + (kind === "noodle" ? 16 : 26), top = surf - (kind === "noodle" ? 104 : 72), mouth = h * 0.8;
   const inn = part(t, 0, 0.2), lift = part(t, 0.3, 0.6), come = part(t, MOUTH[kind] - 0.08, 0.95);
   let x = mix(start.x, cx, inn), y = mix(start.y, dip, inn);
   x = mix(x, cx + 12, lift); y = mix(y, top, lift);
@@ -62,28 +62,62 @@ function drips(c: Ctx, x: number, y: number, surf: number, t: number, from: numb
   }
 }
 
+const STRANDS = 9, NODES = 12, CATCH = 0.26;
+/** 건져 올린 면 가닥. 점을 이은 줄이 젓가락을 따라 끌려가며 흔들린다(Verlet 적분).
+ *  처음부터 t 까지 일정한 간격으로 셈해, 같은 t 면 늘 같은 모양이다. */
+export function noodleStrands(t: number, w: number, h: number, surf: number): [number, number][][] {
+  if (t <= CATCH) return [];
+  const dt = 1 / 60, long = BITE_MS.noodle / 1000;
+  const start = toolAt(CATCH, "noodle", w, h, surf);
+  const strands = Array.from({ length: STRANDS }, (_, i) => Array.from({ length: NODES }, (_, k) => {
+    // 집기 직전에는 국물 속에 옆으로 풀어져 있다
+    const x = start.x + (i - (STRANDS - 1) / 2) * 5 + Math.sin(i * 2.3 + k * 1.1) * k * 5, y = surf + 14;
+    return { x, y, px: x, py: y };
+  }));
+  for (let time = CATCH * long; time <= t * long; time += dt) {
+    const now = time / long, tip = toolAt(now, "noodle", w, h, surf), s = tip.scale, slurp = part(now, MOUTH.noodle, 0.93);
+    strands.forEach((pts, i) => {
+      const seg = ((150 + ((i * 37) % 60)) * s * (1 - slurp * 0.92)) / (NODES - 1);
+      for (let k = 1; k < NODES; k++) {
+        const p = pts[k], vx = (p.x - p.px) * 0.8, vy = (p.y - p.py) * 0.86;
+        p.px = p.x; p.py = p.y;
+        // 가닥마다 조금씩 다른 결을 주어 나란히 뭉치지 않게 한다
+        p.x += vx + Math.sin(k * 0.9 + i * 1.7 + time * 9) * 0.18 + (pts[0].x + (i - (STRANDS - 1) / 2) * k * 0.5 - p.x) * 0.09;
+        p.y += vy + 7000 * dt * dt;
+      }
+      pts[0].x = tip.x + (i - (STRANDS - 1) / 2) * 3.4 * s; pts[0].y = tip.y;
+      for (let pass = 0; pass < 6; pass++) for (let k = 1; k < NODES; k++) {
+        const a = pts[k - 1], p = pts[k], dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy) || 1;
+        p.x = a.x + (dx / d) * seg; p.y = a.y + (dy / d) * seg;
+      }
+      // 다 빠져나오기 전의 끝은 국물 속에 남아 있다
+      if (now < 0.62) for (const p of pts) if (p.y > surf + 14) p.y = surf + 14;
+    });
+  }
+  return strands.map((pts) => pts.map((p) => [p.x, p.y]));
+}
+
+/** 점 사이를 둥글게 잇는다 */
+const curve = (c: Ctx, pts: [number, number][], color: string, width: number) => {
+  c.beginPath();
+  c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+  c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  c.strokeStyle = color; c.lineWidth = width; c.stroke();
+};
+
 function noodle(c: Ctx, t: number, w: number, h: number, surf: number) {
   const tip = toolAt(t, "noodle", w, h, surf), s = tip.scale;
-  const caught = t > 0.26, slurp = part(t, MOUTH.noodle, 0.93);
   rings(c, w * 0.48, surf, t, 0.18);
   rings(c, w * 0.48, surf, t, 0.52);
   c.globalAlpha = tip.alpha;
   c.lineCap = "round"; c.lineJoin = "round";
-  if (caught) {
-    for (let i = 0; i < 9; i++) {
-      const off = (i - 4) * 3.4 * s, long = (150 + ((i * 37) % 60)) * s * (1 - slurp * 0.92);
-      // 아직 국물에 닿아 있으면 끝은 면 속에 있고, 길이가 다 되면 떨어져 흔들린다
-      const end = Math.min(tip.y + long, t < 0.62 ? surf + 14 : Infinity);
-      const swing = (1 - part(t, 0.55, 0.9) * 0.5) * Math.sin(t * 19 + i) * 7 * s;
-      const pts: [number, number][] = [];
-      for (let k = 0; k <= 16; k++) {
-        const q = k / 16;
-        pts.push([tip.x + off * (1 + q * 1.4) + swing * q * q + Math.sin(q * 11 + i * 1.7 - t * 14 * (slurp > 0 ? 2.5 : 1)) * 4.5 * s, mix(tip.y, end, q)]);
-      }
-      line(c, pts, "#b8661c", 6.6 * s);
-      line(c, pts, i % 3 ? "#f4c262" : "#ffd47a", 4.8 * s);
-      line(c, pts.map(([x, y]) => [x - 1.2 * s, y]), "#fff0bd", 1.3 * s);
-    }
+  if (t > CATCH) {
+    noodleStrands(t, w, h, surf).forEach((pts, i) => {
+      curve(c, pts, "#b8661c", 6.6 * s);
+      curve(c, pts, i % 3 ? "#f4c262" : "#ffd47a", 4.8 * s);
+      curve(c, pts.map(([x, y]) => [x - 1.2 * s, y]), "#fff0bd", 1.3 * s);
+    });
     drips(c, tip.x, Math.min(surf, tip.y + 60), surf, t, 0.4, 30);
   }
   // 젓가락 두 짝. 집기 전에는 벌어져 있다

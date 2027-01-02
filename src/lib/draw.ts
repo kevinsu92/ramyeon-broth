@@ -44,7 +44,7 @@ export function enamel(x: Ctx, w: number, h: number, rim: number, unit = 1) {
 }
 
 /** 손으로 만든 결. wave 는 출렁임(px), phase 는 그 때 */
-export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean; wind?: number; dip?: number; salt?: { g: number; label: string }; rice?: boolean; eaten?: number }
+export interface Look { wave?: number; phase?: number; marks?: number[]; steam?: boolean; goal?: boolean; wind?: number; dip?: number; salt?: { g: number; label: string }; rice?: boolean; food?: string; eaten?: number }
 const ripple = (x: number, amp: number, phase: number) => amp * (Math.sin(x / 41 + phase) * 0.7 + Math.sin(x / 17 - phase * 1.6) * 0.3);
 
 /** 손으로 썬 파 한 토막: 고르지 않은 고리 두 겹 */
@@ -65,7 +65,22 @@ export function scallion(c: Ctx, x: number, y: number, rx: number, ry: number, t
 }
 
 /** 국물 속에 비치는 라면 면발: 꼬불한 가닥 세 줄이 한 뭉치. 수면 바로 아래에만 */
-function noodles(c: Ctx, len: number, unit: number, deep: number, phase = 0, eaten = 0) {
+/** 그릇마다 국물 빛깔: 위, 가운데, 바닥, 수면, 반짝임 */
+const RED = ["#c8421a", C.broth, "#8f260c", C.brothTop, C.brothShine];
+export const TONES: Record<string, string[]> = { udon: ["#8f5d14", "#76490c", "#4d2f06", "#a9741d", "#d9a544"], jjamppong: ["#b8280f", "#9c1d0b", "#6d1206", "#d2401a", "#f06a2a"] };
+
+/** 짬뽕에 떠 있는 오징어 고리와 홍합 */
+function seafood(c: Ctx, len: number, unit: number) {
+  const s = seeded(23);
+  for (let i = 0; i < 5; i++) {
+    const x = ((i + 0.2 + s() * 0.6) * len) / 5, y = (34 + s() * 40) * unit, turn = s() * 2 - 1;
+    c.beginPath();
+    if (i % 2) { c.ellipse(x, y, 17 * unit, 9 * unit, turn, 0, 6.283); c.fillStyle = "#1d2421"; c.fill(); c.beginPath(); c.ellipse(x, y + 1.5 * unit, 10 * unit, 4.5 * unit, turn, 0, 6.283); c.fillStyle = "#f0a23a"; c.fill(); }
+    else { c.ellipse(x, y, 13 * unit, 9 * unit, turn, 0, 6.283); c.strokeStyle = "#f7e6d2"; c.lineWidth = 6 * unit; c.stroke(); }
+  }
+}
+
+function noodles(c: Ctx, len: number, unit: number, deep: number, phase = 0, eaten = 0, thick = false) {
   // 아래 글에 닿지 않게: 가닥 묶음은 34px 남짓이라 그 자리가 없으면 그리지 않는다
   const room = Math.min(92, deep - 40) * unit;
   if (room < 22 * unit) return;
@@ -76,7 +91,7 @@ function noodles(c: Ctx, len: number, unit: number, deep: number, phase = 0, eat
     // 먹은 만큼 뭉치가 없어진다. 남은 뭉치의 자리는 그대로다
     if ((i * 3) % 7 < Math.round(eaten * 7)) continue;
     for (let k = 0; k < 3; k++) {
-      for (const [dy, color, alpha, width] of [[2.5, "#7e230c", 0.35, 4.5], [0, "#f2bd5c", 0.62, 4]] as const) {
+      for (const [dy, color, alpha, width] of [[2.5, thick ? "#3f2604" : "#7e230c", 0.35, thick ? 10 : 4.5], [0, thick ? "#fff1cf" : "#f2bd5c", thick ? 0.85 : 0.62, thick ? 9 : 4]] as const) {
         c.beginPath();
         for (let t = 0; t <= long; t += 3) c.lineTo(x0 + t + k * 5, y0 + k * 8 * unit + dy + t * lean + Math.sin(t / 4.6 + f + k * 0.5 + Math.sin(phase * 0.35 + i) * 0.9) * 3.2 * unit + Math.sin((t / long) * 3.14) * -9 * unit);
         c.strokeStyle = color; c.globalAlpha = alpha; c.lineWidth = width * unit; c.stroke();
@@ -103,7 +118,8 @@ function grains(c: Ctx, len: number, unit: number, deep: number, phase = 0, eate
 }
 
 /** 국물. left, right 는 양 끝의 수면 높이(화면 위에서부터 y). amount 0~1 은 건더기 수를 정합니다 */
-export function broth(x: Ctx, w: number, h: number, left: number, right: number, amount = 1, unit = 1, rings = true, amp = 0, phase = 0, deep = Infinity, rice = false, eaten = 0) {
+export function broth(x: Ctx, w: number, h: number, left: number, right: number, amount = 1, unit = 1, rings = true, amp = 0, phase = 0, deep = Infinity, rice = false, eaten = 0, food = "") {
+  const tone = TONES[food] ?? RED;
   const len = Math.hypot(w, right - left);
   x.save();
   // 뒤쪽 물결 한 겹. 앞 수면보다 조금 높고 옅어 그릇의 깊이가 보인다
@@ -112,8 +128,9 @@ export function broth(x: Ctx, w: number, h: number, left: number, right: number,
     for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, left + ((right - left) * i) / w - 6 * unit + ripple(i + 55, amp * 1.3, -phase * 0.8 + 2.4));
     x.lineTo(w, Math.max(left, right) + 12); x.lineTo(0, Math.max(left, right) + 12);
     x.closePath();
-    x.fillStyle = "rgba(216,83,31,.42)";
+    x.globalAlpha = 0.42; x.fillStyle = tone[3];
     x.fill();
+    x.globalAlpha = 1;
   }
   x.beginPath();
   for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, left + ((right - left) * i) / w + ripple(i, amp, phase));
@@ -123,7 +140,7 @@ export function broth(x: Ctx, w: number, h: number, left: number, right: number,
   x.clip();
   const top = Math.min(left, right);
   const body = x.createLinearGradient(0, top, 0, h);
-  body.addColorStop(0, "#c8421a"); body.addColorStop(0.28, C.broth); body.addColorStop(1, "#8f260c");
+  body.addColorStop(0, tone[0]); body.addColorStop(0.28, tone[1]); body.addColorStop(1, tone[2]);
   x.fillStyle = body;
   x.fillRect(0, 0, w, h);
   x.translate(0, left);
@@ -134,17 +151,19 @@ export function broth(x: Ctx, w: number, h: number, left: number, right: number,
     for (let i = -8; i <= len + 8; i += 8) x.lineTo(i, dy + ripple(i, amp, phase));
     x.strokeStyle = color; x.lineWidth = width; x.stroke();
   };
-  along(5 * unit, C.brothTop, 10 * unit);
-  along(1.5 * unit, C.brothShine, 3 * unit);
+  along(5 * unit, tone[3], 10 * unit);
+  along(1.5 * unit, tone[4], 3 * unit);
   const sheen = x.createLinearGradient(0, 8 * unit, 0, 74 * unit);
   sheen.addColorStop(0, "rgba(255,196,120,.26)"); sheen.addColorStop(1, "rgba(255,196,120,0)");
   x.fillStyle = sheen;
   x.fillRect(-8, 8 * unit, len + 16, 66 * unit);
-  (rice ? grains : noodles)(x, len, unit, deep, phase, eaten);
+  if (rice) grains(x, len, unit, deep, phase, eaten);
+  else noodles(x, len, unit, deep, phase, eaten, food === "udon");
+  if (food === "jjamppong" && deep > 130) seafood(x, len, unit);
 
   // 기름: 납작한 타원. 수면 아래 15~60px 에만
   const oil = seeded(11);
-  x.fillStyle = C.oil;
+  x.fillStyle = food === "udon" ? tone[3] : C.oil;
   x.globalAlpha = 0.75;
   for (let i = 0; i < Math.round(30 * amount); i++) {
     const cx = oil() * len + Math.sin(phase * 0.3 + i) * 4 * unit, cy = (15 + oil() * 46) * unit + Math.cos(phase * 0.4 + i * 2) * 1.5 * unit, r = (3 + oil() * 11) * unit;
@@ -156,7 +175,7 @@ export function broth(x: Ctx, w: number, h: number, left: number, right: number,
     x.beginPath();
     x.ellipse(cx - r * 0.3, cy - r * 0.18, r * 0.34, r * 0.11, 0, 0, 7);
     x.fill();
-    x.fillStyle = C.oil;
+    x.fillStyle = food === "udon" ? tone[3] : C.oil;
   }
   x.globalAlpha = 1;
 
@@ -316,7 +335,8 @@ function pieces(c: Ctx, w: number, h: number, list: Piece[], level: [number, num
 }
 
 export function draw(c: Ctx, w: number, h: number, theta: number, remain: number, spilling: boolean, t: number, list: Piece[] = [], names = false, right = true, inside = false, floor = h - 230, clear = 0, mark: number | null = null, look: Look = {}) {
-  const { wave = 2, phase = 0, steam = false, wind = 0, dip = 0, salt, rice, eaten } = look;
+  const { wave = 2, phase = 0, steam = false, wind = 0, dip = 0, salt, rice, food, eaten } = look;
+  const tone = TONES[food ?? ""] ?? RED;
   const rim = rimOf(h);
   if (inside) {
     c.fillStyle = C.enamel;
@@ -361,7 +381,15 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
   if (inside && remain > 0.001) level = [Math.max(level[0], h - floor + 16), Math.max(level[1], h - floor + 16)];
   const [a, b] = level;
   // 파 자리는 AI 의 것이라 장식 고리는 그리지 않는다
-  if (remain > 0.001) broth(c, w, h, h - a, h - b, Math.min(1, remain), 1, false, wave, phase, steam ? floor - (h - Math.max(a, b)) : Infinity, rice, eaten);
+  if (remain > 0.001) broth(c, w, h, h - a, h - b, Math.min(1, remain), 1, false, wave, phase, steam ? floor - (h - Math.max(a, b)) : Infinity, rice, eaten, food);
+  // 국물을 많이 따라도 건더기는 그릇 바닥에 남는다
+  if (!inside && remain < 0.35 && floor - rim > 220) {
+    c.save();
+    c.translate(0, floor - 118);
+    if (rice) grains(c, w, 1.2, 150, 0, eaten);
+    else noodles(c, w, 1.2, 150, 0, eaten, food === "udon");
+    c.restore();
+  }
   // 입김에 국물이 밀려나 움푹 팬다. 드러난 바닥에 이 국물에 녹은 소금이 보인다. 알 하나는 소금 5mg
   // 위의 글과 아래 나트륨 수 사이에서만 팬다
   const top = Math.max(h - Math.max(a, b) - 4, clear + 4);
@@ -374,7 +402,7 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
     for (let x = from; x <= from + span; x += 4) c.lineTo(x, top + sink(x) + ripple(x, wave * 0.6, phase));
     c.lineTo(from + span, top - 8); c.lineTo(from, top - 8);
     c.closePath();
-    c.fillStyle = C.stoneware;
+    c.fillStyle = "#4a1406";
     c.fill();
     c.strokeStyle = C.brothShine; c.lineWidth = 5; c.lineJoin = "round"; c.stroke();
     c.clip();
@@ -389,7 +417,7 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
       c.font = "800 15px 'Pretendard Variable', system-ui, sans-serif";
       c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
       const y = top + Math.max(34, deep * 0.55);
-      c.strokeStyle = C.stonewareEdge; c.lineWidth = 6; c.strokeText(salt.label, w / 2, y);
+      c.strokeStyle = "#2a0a03"; c.lineWidth = 6; c.strokeText(salt.label, w / 2, y);
       c.fillStyle = "#fff"; c.fillText(salt.label, w / 2, y);
     }
     c.restore();
@@ -421,7 +449,7 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
   const edge = right ? w - 9 : 9, y = h - (right ? b : a);
   const inward = right ? -1 : 1;
   const low = Math.min(h, y + h * 0.5), sway = (py: number) => Math.sin(py / 26 - t / 55) * 1.8;
-  for (const [color, top, end, shift] of [[C.broth, 17, 6, 0], [C.brothShine, 4, 1.5, -3]] as const) {
+  for (const [color, top, end, shift] of [[tone[1], 17, 6, 0], [tone[4], 4, 1.5, -3]] as const) {
     c.beginPath();
     c.moveTo(edge + inward * 40, y + 4);
     c.quadraticCurveTo(edge + inward * 4, y - 14 + shift, edge + shift, y + 34);
@@ -432,7 +460,7 @@ export function draw(c: Ctx, w: number, h: number, theta: number, remain: number
     c.fillStyle = color; c.fill();
   }
   // 튀는 국물 방울
-  c.fillStyle = C.brothShine;
+  c.fillStyle = tone[4];
   for (let i = 0; i < 7; i++) {
     const k = ((t / 420 + i / 7) % 1);
     c.beginPath();

@@ -123,7 +123,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await fits("morning");
   await page.getByRole("button", { name: "이번 달 그릇 보기" }).click();
   await page.reload({ waitUntil: "networkidle" });
-  check(await page.getByRole("button", { name: "그릇 들기" }).isVisible(), `${at} 본 뒤에는 첫 화면`);
+  check(await page.getByRole("button", { name: "국물 두고 가기" }).isVisible(), `${at} 본 뒤에는 첫 화면`);
 
   // 받은 주소: 보낸 그릇이 보이고, 내 국물을 두고 가면 나란히
   await page.evaluate(() => localStorage.clear());
@@ -166,12 +166,12 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await page.getByRole("button", { name: "아빠" }).click();
   check(/#r=shin&l=60&w=dad&n=[a-z0-9]+$/.test(await page.evaluate(() => navigator.clipboard.readText())), `${at} 다른 가족에게`);
   await page.getByRole("button", { name: "처음으로" }).click();
-  check(await page.getByRole("button", { name: "그릇 들기" }).isVisible() && !(await page.getByText("그릇이 기다려요").count()), `${at} 답장 뒤 첫 화면`);
+  check(await page.getByRole("button", { name: "국물 두고 가기" }).isVisible() && !(await page.getByText("그릇이 기다려요").count()), `${at} 답장 뒤 첫 화면`);
 
   // 센서: 값을 흉내 내어 기울였다가 바로 세우면 1초 뒤 멈춘다. 실제 폰의 좌우 부호는 여기서 알 수 없다
   await page.evaluate(() => localStorage.clear());
   await page.goto(GUN, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "그릇 들기" }).click();
+  await page.getByRole("button", { name: "국물 두고 가기" }).click();
   const shake = (x, times) => page.evaluate(async ([x, times]) => {
     for (let i = 0; i < times; i++) {
       window.dispatchEvent(new DeviceMotionEvent("devicemotion", { accelerationIncludingGravity: { x, y: Math.sqrt(96 - x * x), z: 0 } }));
@@ -352,7 +352,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
   await page.waitForTimeout(3200);
   const numTop = () => page.locator(".num strong").evaluate((el) => el.getBoundingClientRect().top);
   const before = await numTop();
-  await page.getByRole("button", { name: "그릇 들기" }).click();
+  await page.getByRole("button", { name: "국물 두고 가기" }).click();
   await page.getByText("기울기를 읽지 못했어요.").waitFor({ timeout: 5000 });
   check(Math.abs((await numTop()) - before) <= 1, `${at} 안내가 큰 수를 밀어 올림 ${before} → ${await numTop()}`);
   await layout("no-tilt");
@@ -387,17 +387,17 @@ const focused = (page) => page.evaluate(() => `${document.activeElement.tagName}
   await page.getByRole("button", { name: /가족에게 보내기/ }).press("Enter");
   check((await focused(page)) === "BUTTON 엄마", `키보드: 보내기 초점 ${await focused(page)}`);
   await page.getByRole("button", { name: "다시" }).press("Enter");
-  check((await focused(page)) === "BUTTON 그릇 들기", `키보드: 다시 뒤 초점 ${await focused(page)}`);
+  check((await focused(page)) === "BUTTON 국물 두고 가기", `키보드: 다시 뒤 초점 ${await focused(page)}`);
   await page.locator(".pick summary").press("Enter");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Escape");
   check(!(await page.locator(".pick details").evaluate((e) => e.open)), "키보드: Esc 로 목록 닫기");
 }
 {
-  // 터치가 없는 컴퓨터: "그릇 들기"를 누르면 바로 따라지고, 결과 화면에 기울이라는 말이 남지 않는다
+  // 터치가 없는 컴퓨터: "국물 두고 가기"를 누르면 바로 따라지고, 결과 화면에 기울이라는 말이 남지 않는다
   const page = await extra({ viewport: { width: 1280, height: 800 } });
-  await page.getByRole("button", { name: "그릇 들기" }).click();
-  check(await page.getByRole("button", { name: "조금 더 따르기" }).isVisible() && /컴퓨터에서는 단추를 누르거나/.test(await page.locator(".live").textContent()), "컴퓨터에서 그릇 들기");
+  await page.getByRole("button", { name: "국물 두고 가기" }).click();
+  check(await page.getByRole("button", { name: "조금 더 따르기" }).isVisible() && /컴퓨터에서는 단추를 누르거나/.test(await page.locator(".live").textContent()), "컴퓨터에서 국물 두고 가기");
   await page.getByRole("button", { name: "여기까지 두고 가기" }).click();
   check(!/기울/.test(await page.locator(".stage").innerText()), "컴퓨터 결과에 기울이라는 말");
 }

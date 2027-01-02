@@ -17,7 +17,7 @@ export function bowlCard(name: string, hal: number, saltGrams: number): File | n
     x.fillText(s, 540, y);
   };
   text(name, 150, 48, 600);
-  text(`국물 ${hal}할, 두고 왔어.`, 260, 82, 800);
+  text(`국물 ${hal > 9 ? "전부" : `${hal}할`} 두고 왔어.`, 260, 82, 800);
   dryBowl(x, 540, 640, 300, grainsOf(saltGrams, 300, 2.2), 2.2);
   text(`안 마신 소금 약 ${saltGrams}g`, 1040, 60, 800, C.onBroth);
   // GenRank 에서 나온 사실은 이 두 줄이고, 소금 값은 식약처 나트륨에서 계산한 것이라 출처를 나눠 적는다

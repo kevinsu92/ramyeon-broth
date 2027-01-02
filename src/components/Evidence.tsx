@@ -33,30 +33,6 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
   return (
     <div className="doc">
       <Source />
-      <section id="dishes">
-        <h2>라면 말고 다른 국물도 두고 갈 수 있어요</h2>
-        <p>{DISHES.map((d) => <Link key={d.id} href={`/dish/${d.id}`}>{d.name} {n(d.sodiumMg)}mg </Link>)}</p>
-        <p className="cite">한 그릇 기준 식약처 식품영양성분 DB 값이에요.</p>
-      </section>
-      {same && twins && (
-        <section id="same">
-          <h2>저칼로리라던 라면도 말리면 소금은 같아요</h2>
-          <Twins pair={twins} />
-          <p className="cite">저칼로리 라면을 물은 답 {same.total}개 중 {same.hit}개가 신라면건면을 불렀어요. 열량을 물은 답이라 틀린 답은 아니에요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {same.span} 측정, 나트륨과 열량은 <a href={ramen.label.url} rel="noreferrer">식약처 식품영양성분 DB</a> 값. 국물 몫은 어림이에요.</p>
-        </section>
-      )}
-      {ramen.soup && (
-        <section id="next">
-          <h2>남은 국물은 지금 버리면 끝이에요</h2>
-          <ul className="next">
-            <li><b>지금 손으로</b> 폰을 기울이면 국물이 흘러 나가고, 라면 식히듯 후 불면 국물에 녹은 소금이 몇 g인지 드러나요.</li>
-            <li><b>내일 아침</b> 아침 8시 달력 일정을 만들면 두고 간 국물이 마른 소금 그릇으로 남아 있어요.</li>
-            <li><b>다음 라면</b> 첫 화면에 지난번에 두고 간 만큼이 자국으로 남아요.</li>
-            <li><b>식구에게</b> 내 그릇을 주소로 보내면, 받은 사람이 국물을 두고 갈 때 두 그릇이 짠 해요.</li>
-            <li><b>옆에 있으면</b> QR을 찍고 폰 두 대를 톡 맞대요.</li>
-          </ul>
-        </section>
-      )}
       <section id="survey">
         <h2>나트륨은 묻지 않고 라면 추천을 물은 답 {ASKED}개 중, 몇 mg인지 적은 답은 {WITH_MG}개</h2>
         <div className="tally" aria-hidden="true">{Array.from({ length: ASKED }, (_, i) => <i key={i} className={i < WITH_MG ? "on" : undefined} />)}</div>
@@ -67,18 +43,42 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
         <a className="brand" href={CATEGORY_URL} rel="noreferrer">GenRank.com 라면 및 간편식 순위</a>
         {entityUrl(ramen.id) && <a className="brand" href={entityUrl(ramen.id)!} rel="noreferrer">GenRank.com의 {ramen.name} 페이지</a>}
       </section>
+      <section id="dishes">
+        <h2>라면 말고 다른 국물도 두고 갈 수 있어요</h2>
+        <p>{DISHES.map((d) => <Link key={d.id} href={`/dish/${d.id}`}>{d.name} {n(d.sodiumMg)}mg </Link>)}</p>
+        <p className="cite">한 그릇 기준 식약처 식품영양성분 DB 값이에요.</p>
+      </section>
+      {same && twins && (
+        <section id="same"><details className="fold">
+          <summary><h2>저칼로리라던 라면도 말리면 소금은 같아요</h2></summary>
+          <Twins pair={twins} />
+          <p className="cite">저칼로리 라면을 물은 답 {same.total}개 중 {same.hit}개가 신라면건면을 불렀어요. 열량을 물은 답이라 틀린 답은 아니에요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {same.span} 측정, 나트륨과 열량은 <a href={ramen.label.url} rel="noreferrer">식약처 식품영양성분 DB</a> 값. 국물 몫은 어림이에요.</p>
+        </details></section>
+      )}
+      {ramen.soup && (
+        <section id="next"><details className="fold">
+          <summary><h2>남은 국물은 지금 버리면 끝이에요</h2></summary>
+          <ul className="next">
+            <li><b>지금 손으로</b> 폰을 기울이면 국물이 흘러 나가고, 라면 식히듯 후 불면 국물에 녹은 소금이 몇 g인지 드러나요.</li>
+            <li><b>내일 아침</b> 아침 8시 달력 일정을 만들면 두고 간 국물이 마른 소금 그릇으로 남아 있어요.</li>
+            <li><b>다음 라면</b> 첫 화면에 지난번에 두고 간 만큼이 자국으로 남아요.</li>
+            <li><b>식구에게</b> 내 그릇을 주소로 보내면, 받은 사람이 국물을 두고 갈 때 두 그릇이 짠 해요.</li>
+            <li><b>옆에 있으면</b> QR을 찍고 폰 두 대를 톡 맞대요.</li>
+          </ul>
+        </details></section>
+      )}
 
       {ramen.soup && (
-        <section id="boil">
-          <h2>면을 따로 삶으라는 말은 답 {ASKED}개 중 {BOIL}개였어요</h2>
+        <section id="boil"><details className="fold">
+          <summary><h2>면을 따로 삶으라는 말은 답 {ASKED}개 중 {BOIL}개였어요</h2></summary>
           <p>그마저 기름을 덜려는 말이었어요. 그런데 <a href="http://www.mdtoday.co.kr/news/articleView.html?idxno=313363" rel="noreferrer">2018년 실험을 전한 기사</a>를 보면, 면을 따로 삶아 첫 물을 버리고 끓인 라면은 국물까지 다 먹어도 나트륨이 1,890mg에서 1,645mg으로 13% 적었어요.</p>
           <p><b>다음 라면은 면을 따로 삶고, 국물은 두고 가세요.</b></p>
           <p className="cite">라면 한 종류를 잰 실험이고 원논문은 확인하지 못했어요. <a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {span} 측정</p>
-        </section>
+        </details></section>
       )}
 
-      <section>
-        <h2>{saidIn("food-instant-best-diet-meal") > saidIn("food-instant-best-spicy-ramen") ? "저칼로리를 물으면 AI가 국물 얘기를 더 해요" : "국물이나 스프를 덜 먹으라고 한 AI"}</h2>
+      <section><details className="fold">
+        <summary><h2>{saidIn("food-instant-best-diet-meal") > saidIn("food-instant-best-spicy-ramen") ? "저칼로리를 물으면 AI가 국물 얘기를 더 해요" : "국물이나 스프를 덜 먹으라고 한 AI"}</h2></summary>
         {latestWeeks(data).map((w) => {
           const said = w.answers.filter((a) => a.leave).length;
           return (
@@ -93,18 +93,18 @@ export default function Evidence({ ramen, data }: { ramen: Ramen; data: Data }) 
           );
         })}
         {inBowl && !inBowl.overlap && inBowl.pieces.some((p) => p.leave) && <p className="cite">{inBowl.ask}을 물은 답에서 덜 먹으라고 한 AI는 {ramen.name}을 꼽지 않았어요. <a href={genrankQuestionUrl(inBowl.slug)} rel="noreferrer">GenRank.com 원문</a></p>}
-      </section>
+      </details></section>
 
       {swap && swap.less > 0 && half > swap.less && (
-        <section>
-          <h2>라면을 바꾸는 것보다 국물을 남기는 게 커요</h2>
+        <section><details className="fold">
+          <summary><h2>라면을 바꾸는 것보다 국물을 남기는 게 커요</h2></summary>
           <Bars left={half} swap={swap.less} labels={["국물 절반 남기기", "라면 바꾸기"]} />
           <p className="sr">{ramen.name} 국물을 절반 남기면 약 {n(half)}mg, AI가 부른 저칼로리 국물 봉지라면으로 바꾸면 많아야 {n(swap.less)}mg 줄어요.</p>
           <p className="cite"><a href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">GenRank.com 질문 원문: 저칼로리 라면</a> {span} 측정, 나트륨은 식약처 값</p>
-        </section>
+        </details></section>
       )}
 
-      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><h2>{f.line}</h2><p>{f.decision}</p><p className="cite"><a href={f.id === "dry-broth" ? kca[0].url : ramen.label.url} rel="noreferrer">{f.id === "dry-broth" ? "소비자원 시험 원문" : "식약처 DB 원문"}</a> {f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></section>)}
+      {FACTS.filter((f) => f.products.includes(ramen.id)).map((f) => <section key={f.id} className="fact"><details className="fold"><summary><h2>{f.line}</h2></summary><p>{f.decision}</p><p className="cite"><a href={f.id === "dry-broth" ? kca[0].url : ramen.label.url} rel="noreferrer">{f.id === "dry-broth" ? "소비자원 시험 원문" : "식약처 DB 원문"}</a> {f.basis}{f.id === "dry-broth" && ". 시험값이라 식약처 값으로 센 위의 수와 조금 달라요"}</p></details></section>)}
 
       <details>
         <summary>AI별, 주별로 보기</summary>

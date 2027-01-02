@@ -59,6 +59,8 @@ export const saltG = (mg: number) => Math.round((mg * 2.54) / 100) / 10;
 
 /** 두고 간 국물 비율을 몇 할로 */
 export const halOf = (remain: number) => Math.round((1 - remain) * 10);
+/** 두고 간 몫을 말로. 10할은 "전부" */
+export const halText = (remain: number) => (halOf(remain) > 9 ? "전부" : `${halOf(remain)}할`);
 export function stopLine(remain: number): [string, string] {
   const k = halOf(remain);
   if (k < 1) return ["다 드시고", "가시네요."];
@@ -111,7 +113,7 @@ export function readReply(hash: string, known: (id: string) => boolean): { got: 
   const id = q.get("a") ?? "", m = Number(q.get("m"));
   return got && known(id) && Number.isInteger(m) && m >= 5 && m <= 100 ? { got, theirs: { id, poured: m / 100 } } : null;
 }
-export const replyText = (remain: number, food = "라면") => `짠. 나도 ${food} 국물 ${halOf(remain)}할 두고 왔어.`;
+export const replyText = (remain: number, food = "라면") => `짠. 나도 ${food} 국물 ${halText(remain)} 두고 왔어.`;
 
 /** 보내는 글의 때. 한 시간 안이면 "방금", 지난밤(저녁 5시부터 새벽 5시 전)이면 "어젯밤", 그 밖에는 적지 않는다 */
 export function whenWord(at: number, now: number): "방금 " | "어젯밤 " | "" {
@@ -120,7 +122,7 @@ export function whenWord(at: number, now: number): "방금 " | "어젯밤 " | ""
   return at >= from && at < to ? "어젯밤 " : "";
 }
 
-export const sendText = (who: Who, remain: number, salt: number, when = "", food = "라면") => `나 ${when}${food} 국물 ${halOf(remain)}할 두고 왔어. 소금으로 약 ${salt}g이래. ${WHO[who]}도 ${food} 먹으면 여기 두고 가.`;
+export const sendText = (who: Who, remain: number, salt: number, when = "", food = "라면") => `나 ${when}${food} 국물 ${halText(remain)} 두고 왔어. 소금으로 약 ${salt}g이래. ${WHO[who]}도 ${food} 먹으면 여기 두고 가.`;
 
 // ---------- 두고 온 그릇의 기록. 이 브라우저에만 남는다 ----------
 /** kept 는 절반 넘게 따른 날 그릇에 남아 있던 AI. 다음에 열 때 지금과 견준다 */

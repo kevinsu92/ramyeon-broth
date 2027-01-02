@@ -228,3 +228,23 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .stage .eat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .stayed .total{display:block;margin-top:8px;font-size:19px;font-weight:800}
 @media (max-height:700px){.stayed .total{font-size:15px;line-height:1.2;margin-top:2px}.stayed .week{display:none}}
+/* 할 일은 하나가 먼저 보이게: 두고 가기가 큰 단추, 먹는 동작은 그 아래 */
+.acts{grid-template-columns:repeat(3,1fr)}
+.acts .lead{grid-column:1/-1;order:-1;flex-direction:row;gap:10px;font-size:18px;background:var(--ink);color:#fff}
+@media (max-height:700px){.acts{gap:5px}.acts button{min-height:44px;height:44px;gap:2px}.acts .sticks,.acts .ladle,.acts .breath{display:none}}
+/* 아래 근거는 결론 제목만 보이고 눌러서 편다. 글과 링크는 HTML 에 그대로 있다 */
+.doc details.fold{margin:0;border:0}
+.doc .fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;padding:0}
+.doc .fold>summary::-webkit-details-marker{display:none}
+.doc .fold>summary::after{content:"+";font-size:24px;font-weight:400}
+.doc .fold[open]>summary::after{content:"−"}
+.doc .fold>summary h2{margin:0;font-size:18px}
+.doc section:has(>.fold){padding:12px 0}
+.doc .fold[open]>summary{margin-bottom:16px}
+/* 낮은 화면은 한 줄에 담고 두고 가기만 넓게 */
+@media (max-height:700px){.acts{grid-template-columns:1.7fr 1fr 1fr 1fr}.acts .lead{grid-column:auto;font-size:14px;min-height:44px;padding-left:0;padding-right:0}.acts .lead .rock{display:none}}
+/* 수와 단위, 이름은 한 덩어리로 줄바꿈 */
+.bars>div,.doc .bars>div{grid-template-columns:88px 1fr max-content}
+.bars em,.less b,.less>span,.pick>span{white-space:nowrap}
+.less{flex-wrap:wrap;justify-content:center;column-gap:8px;row-gap:0}
+@media (max-width:340px){.less{font-size:15px;gap:5px}}
