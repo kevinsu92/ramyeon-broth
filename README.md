@@ -4,13 +4,30 @@
 
 라면을 다 먹고 국물을 마실지 망설이는 사람이, 그 자리에서 폰을 기울여 국물을 두고 가고 덜 먹은 나트륨을 보는 휴대폰 화면입니다.
 
-**[지금 기울여 보기 →](https://kevinsu92.github.io/ramyeon-broth/)** 설치와 가입 없이 바로 됩니다. [시연 영상](https://youtu.be/Uytv6W2EtVQ)의 앱 화면은 배포본 녹화이고 폰 틀과 쏟아지는 국물, 자막은 영상에서 덧그렸습니다.
+**[지금 기울여 보기 →](https://kevinsu92.github.io/ramyeon-broth/)** 설치와 가입 없이 바로 됩니다. [시연 영상](https://youtu.be/Vxlt3rATNx8)의 앱 화면은 배포본 녹화이고 폰 틀과 쏟아지는 국물, 자막은 영상에서 덧그렸습니다.
 
 <img src="public/screenshots/first.png" width="240" alt="첫 화면. 국물, 두고 갈래요?"> <img src="public/screenshots/tilt.png" width="240" alt="폰을 기울여 국물을 따르는 중"> <img src="public/screenshots/card.png" width="240" alt="가족에게 보내는 그림. 마른 그릇에 안 마신 소금이 남아 있고, AI에게 라면을 물은 답 72개 중 68개는 나트륨이 몇 mg인지 안 적었다고 적혀 있다">
 
+## 찾은 것 두 가지
+
+- 나트륨은 묻지 않고 라면 추천만 물은 AI 답 72개 중 몇 mg인지 적은 답은 4개였습니다. (GenRank.com, 2026년 12월 6일 주부터 27일 주까지)
+- 저칼로리 라면을 물은 답 24개 중 14개가 신라면건면을 불렀지만 나트륨은 신라면과 같은 1,790mg입니다. 열량을 물은 답이라 틀린 답은 아닙니다.
+
+## 누가 언제 다시 여나
+
+라면을 먹은 날 국물을 덜고 나면 두 가지가 남습니다. 아침 8시 달력 일정을 만들면 다음 날 마른 소금 그릇을 보고, 다음에 라면을 먹을 때는 지난번에 두고 간 만큼이 첫 화면에 자국으로 남아 있습니다.
+
+## 바로 실행
+
+```bash
+git clone https://github.com/kevinsu92/ramyeon-broth.git && cd ramyeon-broth && npm ci && npm run dev
+```
+
+API 키 없이도 저장해 둔 값으로 돌아갑니다. 쓰는 GenRank.com API 경로는 [아래 표](#쓴-genrank-api-경로)에 있습니다.
+
 ## 만든 도구
 
-코드와 문서는 AI 코딩 도구 Claude Code로 썼고 방향 정하기와 휴대폰 확인은 참가자가 했습니다. 시연 영상의 음악과 효과음은 직접 합성했습니다.
+코드와 문서는 AI 코딩 도구 Claude Code로 썼고 방향과 범위, 올릴지는 참가자가 정했습니다. 화면은 Chrome의 휴대폰 크기 흉내로 검사했고 실제 휴대폰에서는 아직 확인하지 않았습니다. 시연 영상의 음악과 효과음은 직접 합성했습니다.
 
 ## 떠먹고 건져 먹기
 
@@ -165,7 +182,7 @@ npm ci
 npm run build && npm start
 ```
 
-키가 없어도 저장해 둔 값으로 돌아갑니다. 검사는 `npm run typecheck`, `npm test`(74개), 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:mobile`(설치된 Chrome 필요)입니다.
+키가 없어도 저장해 둔 값으로 돌아갑니다. 검사는 `npm run typecheck`, `npm test`(79개), 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:mobile`(설치된 Chrome 필요)입니다.
 
 | | GitHub Pages | Vercel 같은 서버 |
 |---|---|---|

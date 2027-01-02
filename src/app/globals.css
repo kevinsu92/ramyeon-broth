@@ -248,3 +248,5 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 .bars em,.less b,.less>span,.pick>span{white-space:nowrap}
 .less{flex-wrap:wrap;justify-content:center;column-gap:8px;row-gap:0}
 @media (max-width:340px){.less{font-size:15px;gap:5px}}
+/* 연달아 눌러도 확대하지 않고 바로 받는다 */
+button,summary{touch-action:manipulation}
