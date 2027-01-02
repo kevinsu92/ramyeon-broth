@@ -14,6 +14,8 @@ import { QUESTIONS } from "@/lib/picks";
 import { BASE_PATH } from "@/lib/path";
 import { buzz, muted, pourSound, setMuted, type PourSound } from "@/lib/pour";
 import { listenBlow } from "@/lib/blow";
+import { BITE_MS, MOUTH, drawBite, type Bite } from "@/lib/eat";
+import { eatSound, type EatSound } from "@/lib/eatsound";
 import { DRIFT_MS, PUFF_MS, SALT_MG_PER_GRAIN, draw, grainCount, rimOf } from "@/lib/draw";
 import { countWord, shortName } from "@/lib/words";
 import { beforeLine, changed, resultLine, type Kept } from "@/lib/weekly";
@@ -125,6 +127,40 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   const [bites, setBites] = useState(0);
   const eatenRef = useRef(0);
   const rice = !!item.dish?.rice, allBites = rice ? RICE_BITES : NOODLE_BITES;
+  const ate = !!item.soup && (bites > 0 || sipped.n > 0);
+  const eatenMg = ate ? biteMg(item.sodiumMg, item.share, bites, allBites) + sipMg(item.sodiumMg, item.share, sipped.ml, brothMl) : 0;
+  // 떠먹는 장면을 그리는 겹과 소리
+  const eatCanvas = useRef<HTMLCanvasElement>(null);
+  const eating = useRef({ frame: 0, buzz: 0 });
+  const eatAudio = useRef<EatSound | null>(null);
+  const play = useCallback((kind: Bite) => {
+    const el = eatCanvas.current, c = el?.getContext("2d");
+    if (!el || !c) return;
+    eatAudio.current ??= eatSound();
+    if (!muted()) eatAudio.current?.bite(kind, (BITE_MS[kind] * MOUTH[kind]) / 1000);
+    clearTimeout(eating.current.buzz);
+    eating.current.buzz = window.setTimeout(() => buzz(kind === "noodle" ? 60 : 30), BITE_MS[kind] * MOUTH[kind]);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cancelAnimationFrame(eating.current.frame);
+    const w = el.clientWidth, h = el.clientHeight, r = window.devicePixelRatio || 1;
+    el.width = Math.round(w * r); el.height = Math.round(h * r);
+    c.setTransform(r, 0, 0, r, 0, 0);
+    let from = 0;
+    const step = (now: number) => {
+      from ||= now;
+      const t = (now - from) / BITE_MS[kind];
+      // 국물 면은 먹는 동안에도 내려가므로 매번 다시 잰다
+      const level = water.current.remain * (1 - 0.45 * drunk.current);
+      drawBite(c, kind, t, w, h, h - level * (h - rimOf(h)));
+      if (t < 1 && phaseRef.current === "first") eating.current.frame = requestAnimationFrame(step);
+      else c.clearRect(0, 0, w, h);
+    };
+    eating.current.frame = requestAnimationFrame(step);
+  }, []);
+  useEffect(() => {
+    const e = eating.current;
+    return () => { cancelAnimationFrame(e.frame); clearTimeout(e.buzz); eatAudio.current?.close(); eatAudio.current = null; };
+  }, []);
   const holding = useRef<{ wait?: number; gulp?: number }>({});
   const [message, setMessage] = useState<string | null>(null);
   const [monthly, setMonthly] = useState<string | null>(null);
@@ -187,6 +223,8 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   const drag = useRef<number | null>(null);
   /** 떠먹거나 들이켠 국물(0~1). 첫 화면의 국물 면이 그만큼 내려간다 */
   const drunk = useRef(0);
+  // 한 입이라도 먹으면 큰 수는 먹은 양을 보여 주고, 첫 화면 시연이 덮어쓰지 않는다
+  const ateRef = useRef(false);
 
   const paint = useCallback(() => {
     cancelAnimationFrame(frame.current);
@@ -223,7 +261,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       // 시연 중에는 국물이 아래 글 뒤까지 내려가지 않는다
       const least = s.show != null && foot ? Math.min(1, (h - floor + (h < 700 ? 16 : 40)) / (h - rimOf(h))) : 0;
       const level = s.show != null ? Math.max(s.show, least) : s.remain * (phaseRef.current === "first" ? 1 - 0.45 * drunk.current : 1);
-      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !(s.show != null && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt", wind: still ? 0 : s.wind, dip: s.dip, rice: item.dish?.rice, eaten: eatenRef.current, salt: s.blew ? { g: brothSalt, label: `국물에 녹은 소금 ${item.guess ? "어림 " : "약 "}${brothSalt}g` } : undefined });
+      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !((s.show != null || ateRef.current) && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt", wind: still ? 0 : s.wind, dip: s.dip, rice: item.dish?.rice, eaten: eatenRef.current, salt: s.blew ? { g: brothSalt, label: `국물에 녹은 소금 ${item.guess ? "어림 " : "약 "}${brothSalt}g` } : undefined });
       setDrawn(true);
       const alive = !still && !!full && (phaseRef.current === "first" || phaseRef.current === "tilt");
       if (spilling || now < s.driftUntil || s.wave > 2.3 || (!still && (s.dip > 0 || s.wind > 0.02))) frame.current = requestAnimationFrame(step);
@@ -455,7 +493,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     const write = (el: HTMLSpanElement | null, text: string) => { if (el?.firstChild && el.firstChild.nodeValue !== text) el.firstChild.nodeValue = text; };
     const words = [bigNum, bigWhat].map((r) => r.current?.firstChild?.nodeValue ?? "");
     const gauge = (mg: number) => { if (bar.current) bar.current.style.width = `${Math.min(100, (mg / daily) * 100)}%`; };
-    const rest = () => { [bigNum, bigWhat].forEach((r, i) => write(r.current, words[i])); gauge(item.sodiumMg); water.current.show = null; silent.forEach((p) => water.current.away.delete(p)); };
+    const rest = () => { if (!ateRef.current) { [bigNum, bigWhat].forEach((r, i) => write(r.current, words[i])); gauge(item.sodiumMg); } water.current.show = null; silent.forEach((p) => water.current.away.delete(p)); };
     const ease = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
     let raf = 0, start = 0;
     const wait = setTimeout(() => {
@@ -481,8 +519,8 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
           gauge(eatMg(item.sodiumMg, item.share, 1 - k / 2));
           paint();
         } else { rest(); if (ms < 3100) paint(); }
-        // 세 번 보여 주고 쉰다
-        if (t - start < 18000) raf = requestAnimationFrame(run);
+        // 두 번 보여 주고 쉰다
+        if (t - start < 12000) raf = requestAnimationFrame(run);
         else { rest(); paint(); }
       });
     }, 500);
@@ -611,10 +649,22 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     paint();
   }
 
+  /** 따르기 단추를 누르고 있으면 계속 따른다. 짧게 누르면 한 번만 */
+  const holdPour = () => {
+    let every = 0;
+    const wait = window.setTimeout(() => { every = window.setInterval(sip, 260); }, 420);
+    const stop = () => { clearTimeout(wait); clearInterval(every); window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  };
+
   /** 한 번 누르면 한 숟갈, 꾹 누르고 있으면 그릇째 들이켠다 */
   const take = (ml: number, gulp: boolean) => {
     setSipped((s) => ({ ml: Math.min(brothMl, s.ml + ml), n: s.n + 1, gulp }));
-    navigator.vibrate?.(gulp ? 40 : 15);
+    ateRef.current = true;
+    if (!gulp) return play("broth");
+    if (!muted()) eatAudio.current?.bite("broth", 0);
+    buzz(30);
   };
   const letGo = () => {
     clearTimeout(holding.current.wait);
@@ -638,7 +688,8 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   const bite = () => {
     touched.current = true;
     if (bites >= allBites) return;
-    navigator.vibrate?.(20);
+    ateRef.current = true;
+    play(rice ? "rice" : "noodle");
     setBites(bites + 1);
   };
   useEffect(() => {
@@ -678,6 +729,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     letGo();
     setSipped({ ml: 0, n: 0, gulp: false });
     setBites(0);
+    ateRef.current = false;
     eatenRef.current = 0;
     setMessage(null);
     setMonthly(null);
@@ -766,6 +818,12 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
           </nav>
         </details>
       )}
+      {phase === "first" && (sipped.n > 0 || bites > 0 || puffed) && (
+        <span className="tools">
+        <button type="button" className="text" aria-pressed={!quiet} onClick={() => { const off = !quiet; setMuted(off); setQuiet(off); if (off) { eatAudio.current?.close(); eatAudio.current = null; } }}>{quiet ? "소리 끔" : "소리 켬"}</button>
+        <button type="button" className="text" onClick={again}>다시</button>
+        </span>
+      )}
       {(phase === "tilt" || phase === "stop") && (
         <span className="tools">
           <button type="button" className="text" aria-pressed={!quiet} onClick={() => { const off = !quiet; setMuted(off); setQuiet(off); if (off) { sound.current?.close(); sound.current = null; } else listen(); }}>{quiet ? "소리 끔" : "소리 켬"}</button>
@@ -788,6 +846,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   return (
     <section className={`stage ${phase}${item.soup ? "" : " dry"}${drawn ? " drawn" : ""}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} ref={section} onClickCapture={() => { touched.current = true; }}>
       <canvas ref={canvas} aria-hidden="true" />
+      {phase === "first" && <canvas ref={eatCanvas} className="eat" aria-hidden="true" />}
       <div className="layer">
         <p className="sr" role="status">{phase === "tilt" ? said : phase === "meet" && met ? "짠. 두 그릇이 부딪쳤어요." : ""}</p>
         {/* 결과 화면은 원문 링크를 출처 줄에 둔다. 320px 에서 파 조각 이름표 자리가 난다 */}
@@ -797,12 +856,12 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
         {phase === "first" && (
           <>
             <h1><span className="sr">{item.name} </span>{puffed && bowlful ? (stayed.length ? <>후—<br />{countWord(stayed.length)} 곳{stayed.length === 1 ? "만" : "이"} 남았어요.</> : <>후—<br />다 날아갔어요.</>) : !item.soup ? <>두고 갈<br />국물이 없어요.</> : news?.moved ? <>그새 남는<br />AI가 바뀌었어요.</> : last == null ? <>국물,<br />두고 갈래요?</> : halOf(last) > 9 ? <>지난번엔 거의 다<br />두고 갔어요.</> : <>지난번엔<br />{halOf(last)}할 두고 갔어요.</>}</h1>
-            <p className="proof proof-source" style={blowing !== "off" && !puffed ? { visibility: "hidden" } : undefined}>{puffed && bowlful ? <><span className="pieces">{stayed.length < bowlful.pieces.length ? "날아간 건 국물 남기란 말이 없던 AI예요." : "모두 남기라고 해서 아무도 안 날아갔어요."}<br /></span><a href={genrankQuestionUrl(bowlful.slug)} rel="noreferrer">{bowlful.ask} 질문, GenRank.com 원문</a></> : own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={hrefOf(of(news.id))}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : item.dish ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} />{proof.same && !news ? <a className="unsaid same" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer"><span>AI가 꼽은 저칼로리 건면, 나트륨은 그대로</span><span><small>{proof.same.hit}/{proof.same.total} 답, {proof.same.kcal}→{proof.same.lowKcal}kcal, {proof.same.mg.toLocaleString("ko-KR")}mg, </small><small>{proof.same.span}</small></span></a> : item.soup && proof.leave.diet > proof.leave.spicy && <a className="unsaid" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">국물 덜라는 AI, 저칼로리 라면엔 {proof.leave.diet}곳, 매운 라면엔 {proof.leave.spicy}곳</a>}</>}</p>
+            <p className="proof proof-source" style={blowing !== "off" && !puffed ? { visibility: "hidden" } : undefined}>{puffed && bowlful ? <><span className="pieces">{stayed.length < bowlful.pieces.length ? "날아간 건 국물 남기란 말이 없던 AI예요." : "모두 남기라고 해서 아무도 안 날아갔어요."}<br /></span><a href={genrankQuestionUrl(bowlful.slug)} rel="noreferrer">{bowlful.ask} 질문, GenRank.com 원문</a></> : own ? <>{proof.line}<br />{own === "reply" ? "내가 보낸 답장 주소예요." : "내가 보낸 주소예요. 답장은 끝까지 받아 주세요."}</> : news && !news.here ? <>{news.line}<br /><Link href={hrefOf(of(news.id))}>{of(news.id).name} 그릇 열기</Link></> : <>{(bowlful || item.soup) && <span className="pieces">{news ? news.line : bowlful ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : item.dish ? "폰을 기울여 국물을 덜고, 내일 아침 남긴 소금을 봐요." : "조각 없이 국물만 담았어요."}{!news && bowlful?.auto && " 이번 주 답은 규칙으로만 골랐어요."}<br /></span>}<Rings line={proof.line} url={proof.url} />{proof.same && !news ? <a className="unsaid same" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer"><span>AI가 꼽은 저칼로리 건면, 나트륨은 그대로</span><span><small>저칼로리 라면 답 {proof.same.total}개 중 {proof.same.hit}개 </small><small>{proof.same.span}</small></span></a> : item.soup && proof.leave.diet > proof.leave.spicy && <a className="unsaid" href={genrankQuestionUrl("food-instant-best-diet-meal")} rel="noreferrer">국물 덜라는 AI, 저칼로리 라면엔 {proof.leave.diet}곳, 매운 라면엔 {proof.leave.spicy}곳</a>}</>}</p>
             {item.soup && friend && friendItem && <p className="fine waiting">{WHO[friend.who]}에게 온 그릇이 기다려요. 국물을 두고 가면 짠 해요.</p>}
             <div className="num">
-              <div className="numhead"><p><span ref={bigWhat}>{item.soup ? "다 마시면 나트륨" : "한 개 나트륨"}</span></p><Daily mg={item.sodiumMg} daily={daily} fill={bar} /></div>
-              <strong><span ref={bigNum}>{n(item.sodiumMg)}</span><small>mg</small></strong>
-              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (bites > 0 && blowing === "off" ? <><b>{rice ? `밥 ${bites}술` : `면 ${bites}젓가락`}{sipped.ml > 0 && `, 국물 ${sipped.ml}mL`}, 나트륨 약 +{n(biteMg(item.sodiumMg, item.share, bites, allBites) + sipMg(item.sodiumMg, item.share, sipped.ml, brothMl))}mg</b><br />{bites < allBites ? `남은 ${rice ? `밥 ${allBites - bites}술` : `면 ${allBites - bites}젓가락`}, 어림.` : "다 건졌어요. 국물은 두고 갈래요?"}</> : sipped.ml > 0 && blowing === "off" ? <><b>국물 {sipped.ml}mL, 나트륨 약 +{n(sipMg(item.sodiumMg, item.share, sipped.ml, brothMl))}mg</b><br />{sipped.gulp ? "손을 떼면 멈춰요." : item.dish ? "길게 누르면 들이켜요. 그릇 평균값." : "길게 누르면 들이켜요. 물 500mL 어림."}</> : blowing === "asking" || blowing === "on" ? <>{blowing === "on" ? "화면에 대고 후— 불어 보세요." : "마이크를 허락해 주세요."}<br />소리는 세기만 재요. 녹음·전송 없음.</> : blowing === "button" ? "마이크 없이 단추로 불어요." : item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
+              <div className="numhead"><p><span ref={bigWhat}>{ate ? "지금까지 먹은 나트륨 어림" : item.soup ? "다 마시면 나트륨" : "한 개 나트륨"}</span></p><Daily mg={ate ? eatenMg : item.sodiumMg} daily={daily} fill={bar} /></div>
+              <strong><span ref={bigNum}>{n(ate ? eatenMg : item.sodiumMg)}</span><small>mg</small></strong>
+              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (bites > 0 && blowing === "off" ? <><b>{rice ? `밥 ${bites}술` : `면 ${bites}젓가락`}{sipped.ml > 0 && `, 국물 ${sipped.ml}mL`}</b><br />{bites < allBites ? `남김없이 다 드시면 ${n(item.sodiumMg)}mg이에요.` : "다 건졌어요. 국물은 두고 갈래요?"}</> : sipped.ml > 0 && blowing === "off" ? <><b>국물 {sipped.ml}mL 떠먹었어요</b><br />{sipped.gulp ? "손을 떼면 멈춰요." : `길게 누르면 들이켜요. 다 드시면 ${n(item.sodiumMg)}mg.`}</> : blowing === "asking" || blowing === "on" ? <>{blowing === "on" ? "화면에 대고 후— 불어 보세요." : "마이크를 허락해 주세요."}<br />소리는 세기만 재요. 녹음하거나 보내지 않아요.</> : blowing === "button" ? "마이크 없이 단추로 불어요." : item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
               {item.soup ? (
                 <>
                   <div className="acts">
@@ -811,23 +870,14 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
                     <button type="button" className="main" onClick={blow} aria-describedby="mic-note"><span className="breath" aria-hidden="true"><i /><i /><i /></span>{blowing === "on" || blowing === "button" ? "눌러서 후" : "후 불기"}</button>
                     <button type="button" className="main" onClick={hold}><span className="rock" aria-hidden="true" />그릇 들기</button>
                   </div>
-                  {bites > 0 && <svg key={`b${bites}`} className="bite" viewBox="0 0 100 120" aria-hidden="true">
-                    {rice ? <>
-                      <path d="M62 66 L96 8" stroke="#d9dcd3" strokeWidth="9" strokeLinecap="round" />
-                      <ellipse cx="46" cy="82" rx="30" ry="22" fill="#eff1ea" stroke="#d9dcd3" strokeWidth="5" />
-                      {[[34,74],[46,68],[58,74],[40,82],[52,80],[63,84],[31,86],[47,90]].map(([x, y]) => <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="8" ry="5" fill="#fff4dc" />)}
-                    </> : <>
-                      {[0, 9, 18, 27].map((d) => <path key={d} d={`M${26 + d} 46 q-9 12 0 24 t0 24 t0 ${14 + (d % 2) * 8}`} fill="none" stroke="#f2bd5c" strokeWidth="5" strokeLinecap="round" />)}
-                      <path d="M18 50 L96 6 M22 40 L98 22" stroke="#8a5a32" strokeWidth="5" strokeLinecap="round" />
-                    </>}
-                  </svg>}
+                  
                   <span className="sr" id="bite-note">{rice ? "누르면 밥 한 술을 떠먹어요." : "누르면 면 한 젓가락을 건져 먹어요."}</span>
-                  {sipped.n > 0 && <i key={sipped.n} className={sipped.gulp ? "scoop gulp" : "scoop"} aria-hidden="true" />}
+                  
                   <span className="sr" id="spoon-note">누르면 국물 한 숟갈, 길게 누르면 들이켜요.</span>
                   <span className="sr" id="mic-note">마이크는 불기를 알아채는 데만 써요. 녹음하거나 보내지 않아요.</span>
                   <p className="sr" role="status">{puffed ? `국물 밑에 녹은 소금 ${item.guess ? "어림" : "약"} ${brothSalt}g. ${stayed.map((p) => shortName(p.ai)).join(", ")} 조각이 남았어요.` : ""}</p>
                   <div className="row">
-                    <button type="button" className="text" onClick={sip}>눌러서 따르기</button>
+                    <button type="button" className="text" onPointerDown={holdPour} onContextMenu={(e) => e.preventDefault()} onClick={sip}>눌러서 따르기</button>
                     {today && (today.id === id ? <button type="button" className="text" onClick={() => restore(today)}>오늘 그릇 보기</button> : <Link className="text" href={`${hrefOf(of(today.id))}#bowl`}>오늘 그릇 보기</Link>)}
                   </div>
                 </>
@@ -854,7 +904,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
             </div>
             <div className="foot">
               <button type="button" className="main" onClick={finish}>여기까지 두고 가기</button>
-              <button type="button" className="text" onClick={sip}>조금 더 따르기</button>
+              <button type="button" className="text" onPointerDown={holdPour} onContextMenu={(e) => e.preventDefault()} onClick={sip}>조금 더 따르기</button>
             </div>
           </>
         )}
@@ -864,6 +914,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
             {bowlful && half ? (
               <div className="stayed">
                 <h1>{stayed.length === 0 ? "남은 곳이 없어요." : <>{stayed.every((p) => p.worry) ? "맵다면 덜 먹으라던" : "덜 먹으라던"}<br />{countWord(stayed.length)} 곳{stayed.length === 1 ? "만" : "이"} 남았어요.</>}</h1>
+                <strong className="total">약 {n(eatMg(shown.sodiumMg, shown.share, bowl.remain))}mg 드셨어요</strong>
                 {stayed.length > 0 && <p className="names">{stayed.map((p, i) => <Fragment key={p.ai}>{i > 0 && ", "}<span className="nowrap">{shortName(p.ai)}</span></Fragment>)}</p>}
                 {weekLine && <p className="fine week">{weekLine}</p>}
                 {stayed.length === 0 && <p className="fine">이번에는 {bowlful.ask} 질문의 답에 국물을 남기라는 말이 없었어요.</p>}
@@ -967,7 +1018,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
 
         {phase === "table" && bowl && (
           <>
-            <h1 className={hit.n ? "clinked" : undefined}>{hit.n ? "짠." : <>찍게 하고,<br />톡 맞대요.</>}</h1>
+            <h1 className={hit.n ? "clinked" : undefined}>{hit.n ? "짠." : <>QR을 찍고<br />톡 맞대요.</>}</h1>
             <Code url={table} />
             <Meet mine={bowl.salt} theirs={null} hit={hit} sound={clinkSound} label={`내 소금 그릇, 약 ${bowl.salt}g`} />
             <div className="foot">

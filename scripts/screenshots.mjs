@@ -53,5 +53,12 @@ await early.goto(`${BASE}/#r=shin&l=60&w=mom&a=shin-gunmyun&m=40`, { waitUntil: 
 await early.getByRole("button", { name: "짠 하기" }).click();
 await early.waitForTimeout(2500);
 await early.screenshot({ path: `${OUT}clink.png` });
+// 면을 건져 올리는 순간과 밥을 뜨는 순간
+for (const [path, name, ms, file] of [["/ramen/shin", "면 먹기", 780, "noodle"], ["/dish/gukbap", "밥 먹기", 780, "rice"]]) {
+  await early.goto(BASE + path, { waitUntil: "networkidle" });
+  await early.getByRole("button", { name }).click();
+  await early.waitForTimeout(ms);
+  await early.screenshot({ path: `${OUT}${file}.png` });
+}
 await browser.close();
-console.log("public/screenshots 에 여섯 장을 저장했습니다.");
+console.log("public/screenshots 에 여덟 장을 저장했습니다.");

@@ -26,7 +26,7 @@ export default function DishEvidence({ dish }: { dish: Dish }) {
         <section id="asked">
           <h2>국밥집을 추천한 AI {GUKBAP.answers.length}곳 중 국물을 남기라는 말은 {GUKBAP.answers.filter((a) => a.leave).length}곳</h2>
           <ul>
-            {GUKBAP.answers.map((a) => <li key={a.ai}>{a.ai}: {a.names.length ? a.names.join(", ") : "순위에 이어진 상호를 찾지 못했어요"}</li>)}
+            {GUKBAP.answers.map((a) => <li key={a.ai}>{a.ai}: {a.names.length ? a.names.join(", ") : "순위에 있는 가게는 부르지 않았어요"}</li>)}
           </ul>
           <p className="cite">"{GUKBAP.question}"를 물은 {shortWeek(GUKBAP.week)} 답이에요. 상호는 답에 먼저 나온 차례로 셋까지 적었고 순위가 아니에요. <a href={genrankQuestionUrl(GUKBAP.slug)} rel="noreferrer">GenRank.com 질문 원문</a></p>
         </section>
