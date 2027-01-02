@@ -782,7 +782,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
                 <>
                   <div className="acts">
                     <button type="button" className="main spoon" onPointerDown={press} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) take(SPOON_ML, false); }} aria-describedby="spoon-note"><i className="ladle" aria-hidden="true" />한 숟갈</button>
-                    <button type="button" className="main" onClick={blow} aria-describedby="mic-note"><span className="breath" aria-hidden="true"><i /><i /><i /></span>{blowing === "on" ? "눌러서 후" : "후 불기"}</button>
+                    <button type="button" className="main" onClick={blow} aria-describedby="mic-note"><span className="breath" aria-hidden="true"><i /><i /><i /></span>{blowing === "on" || blowing === "button" ? "눌러서 후" : "후 불기"}</button>
                     <button type="button" className="main" onClick={hold}><span className="rock" aria-hidden="true" />그릇 들기</button>
                   </div>
                   {sipped.n > 0 && <i key={sipped.n} className={sipped.gulp ? "scoop gulp" : "scoop"} aria-hidden="true" />}
