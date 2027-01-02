@@ -225,3 +225,11 @@ details nav .from a{display:inline-flex;align-items:center;min-height:44px;margi
 @media (prefers-reduced-motion:reduce){.scoop{display:none}}
 @media (max-width:340px){.acts button{font-size:14px}.acts .rock,.acts .breath,.ladle{display:none}}
 @media (max-height:700px){.stayed .toss{min-height:44px;margin:-12px 0;font-size:14px;border:0;text-decoration:underline;text-underline-offset:4px}}
+.acts{grid-template-columns:repeat(4,1fr)}
+.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px}
+.acts .ladle{margin-right:0}
+.sticks{display:inline-block;width:16px;height:14px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-32deg)}
+.bite{position:fixed;left:calc(50% - 55px);bottom:28%;width:110px;height:132px;pointer-events:none;animation:bite .8s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes bite{0%{transform:translateY(5vh) scale(.8);opacity:1}40%{transform:translateY(-9vh) scale(1.05);opacity:1}100%{transform:translateY(34vh) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bite{display:none}}
+@media (max-width:340px){.acts button{font-size:14px;padding-left:2px;padding-right:2px}.acts .sticks{display:none}}

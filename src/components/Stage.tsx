@@ -17,7 +17,7 @@ import { listenBlow } from "@/lib/blow";
 import { DRIFT_MS, PUFF_MS, SALT_MG_PER_GRAIN, draw, grainCount, rimOf } from "@/lib/draw";
 import { countWord, shortName } from "@/lib/words";
 import { beforeLine, changed, resultLine, type Kept } from "@/lib/weekly";
-import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who, BROTH_ML, SPOON_ML, sipMg } from "@/lib/broth";
+import { WHO, capacity, dueBowl, eatMg, halOf, isIos, isMine, leftMg, month, morningAfter, parseBowls, readReply, readSent, replyText, saltG, sendText, steady, stopLine, UPRIGHT, tiltOf, whenWord, writeReply, writeSent, ymd, type Pour, type Saved, type Sent, type Who, BROTH_ML, SPOON_ML, sipMg, biteMg, NOODLE_BITES, RICE_BITES } from "@/lib/broth";
 
 /** got 은 정적 판에서 API 로 받은 날. 출처 줄에만 붙인다 */
 export interface Proof { plain?: boolean; listWeek?: string; line: string; url: string; week: string; got: string; leave: { diet: number; spicy: number }; same: { hit: number; total: number; span: string; kcal: number; lowKcal: number; mg: number } | null }
@@ -121,6 +121,10 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
   const [sending, setSending] = useState(false);
   const [tossed, setTossed] = useState(false);
   const [sipped, setSipped] = useState({ ml: 0, n: 0, gulp: false });
+  // 건져 먹은 젓가락(국밥은 밥술) 수
+  const [bites, setBites] = useState(0);
+  const eatenRef = useRef(0);
+  const rice = !!item.dish?.rice, allBites = rice ? RICE_BITES : NOODLE_BITES;
   const holding = useRef<{ wait?: number; gulp?: number }>({});
   const [message, setMessage] = useState<string | null>(null);
   const [monthly, setMonthly] = useState<string | null>(null);
@@ -219,7 +223,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       // 시연 중에는 국물이 아래 글 뒤까지 내려가지 않는다
       const least = s.show != null && foot ? Math.min(1, (h - floor + (h < 700 ? 16 : 40)) / (h - rimOf(h))) : 0;
       const level = s.show != null ? Math.max(s.show, least) : s.remain * (phaseRef.current === "first" ? 1 - 0.45 * drunk.current : 1);
-      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !(s.show != null && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt", wind: still ? 0 : s.wind, dip: s.dip, rice: item.dish?.rice, salt: s.blew ? { g: brothSalt, label: `국물에 녹은 소금 ${item.guess ? "어림 " : "약 "}${brothSalt}g` } : undefined });
+      draw(c, w, h, s.theta, level * full, spilling, now, list, !inside && !(s.show != null && h < 700), s.right, inside, floor, clear, full ? lastRef.current : null, { wave: s.wave, phase: still ? 0 : s.ph, steam: !!full && phaseRef.current === "first", goal: !!full && phaseRef.current === "tilt", wind: still ? 0 : s.wind, dip: s.dip, rice: item.dish?.rice, eaten: eatenRef.current, salt: s.blew ? { g: brothSalt, label: `국물에 녹은 소금 ${item.guess ? "어림 " : "약 "}${brothSalt}g` } : undefined });
       setDrawn(true);
       const alive = !still && !!full && (phaseRef.current === "first" || phaseRef.current === "tilt");
       if (spilling || now < s.driftUntil || s.wave > 2.3 || (!still && (s.dip > 0 || s.wind > 0.02))) frame.current = requestAnimationFrame(step);
@@ -458,7 +462,7 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
       raf = requestAnimationFrame(function run(t) {
         start ||= t;
         const s = water.current;
-        if (phaseRef.current !== "first" || s.events > 0 || s.blew || drag.current != null) {
+        if (phaseRef.current !== "first" || s.events > 0 || s.blew || touched.current || drag.current != null) {
           rest();
           if (phaseRef.current === "first" && drag.current == null) s.theta = 0;
           return paint();
@@ -631,6 +635,19 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     paint();
   }, [sipped, paint, brothMl]);
 
+  const bite = () => {
+    touched.current = true;
+    if (bites >= allBites) return;
+    navigator.vibrate?.(20);
+    setBites(bites + 1);
+  };
+  useEffect(() => {
+    eatenRef.current = bites / allBites;
+    if (!bites) return;
+    water.current.wave = 7;
+    paint();
+  }, [bites, allBites, paint]);
+
   /** 남은 국물을 버렸다고 누르면 그릇의 국물이 마저 빠진다 */
   const toss = () => {
     const s = water.current, from = s.remain, t0 = performance.now();
@@ -660,6 +677,8 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
     setTossed(false);
     letGo();
     setSipped({ ml: 0, n: 0, gulp: false });
+    setBites(0);
+    eatenRef.current = 0;
     setMessage(null);
     setMonthly(null);
     setOwn(false);
@@ -783,14 +802,26 @@ export default function Stage({ items, id, daily, proof, bowlful, weekly }: { it
             <div className="num">
               <div className="numhead"><p><span ref={bigWhat}>{item.soup ? "다 마시면 나트륨" : "한 개 나트륨"}</span></p><Daily mg={item.sodiumMg} daily={daily} fill={bar} /></div>
               <strong><span ref={bigNum}>{n(item.sodiumMg)}</span><small>mg</small></strong>
-              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (sipped.ml > 0 && blowing === "off" ? <><b>국물 {sipped.ml}mL, 나트륨 약 +{n(sipMg(item.sodiumMg, item.share, sipped.ml, brothMl))}mg</b><br />{sipped.gulp ? "손을 떼면 멈춰요." : item.dish ? "길게 누르면 들이켜요. 그릇 평균값." : "길게 누르면 들이켜요. 물 500mL 어림."}</> : blowing === "asking" || blowing === "on" ? <>{blowing === "on" ? "화면에 대고 후— 불어 보세요." : "마이크를 허락해 주세요."}<br />소리는 세기만 재요. 녹음·전송 없음.</> : blowing === "button" ? "마이크 없이 단추로 불어요." : item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
+              <p className={item.soup ? "fine caption" : "fine"} role="status">{note ?? (bites > 0 && blowing === "off" ? <><b>{rice ? `밥 ${bites}술` : `면 ${bites}젓가락`}{sipped.ml > 0 && `, 국물 ${sipped.ml}mL`}, 나트륨 약 +{n(biteMg(item.sodiumMg, item.share, bites, allBites) + sipMg(item.sodiumMg, item.share, sipped.ml, brothMl))}mg</b><br />{bites < allBites ? `남은 ${rice ? `밥 ${allBites - bites}술` : `면 ${allBites - bites}젓가락`}, 어림.` : "다 건졌어요. 국물은 두고 갈래요?"}</> : sipped.ml > 0 && blowing === "off" ? <><b>국물 {sipped.ml}mL, 나트륨 약 +{n(sipMg(item.sodiumMg, item.share, sipped.ml, brothMl))}mg</b><br />{sipped.gulp ? "손을 떼면 멈춰요." : item.dish ? "길게 누르면 들이켜요. 그릇 평균값." : "길게 누르면 들이켜요. 물 500mL 어림."}</> : blowing === "asking" || blowing === "on" ? <>{blowing === "on" ? "화면에 대고 후— 불어 보세요." : "마이크를 허락해 주세요."}<br />소리는 세기만 재요. 녹음·전송 없음.</> : blowing === "button" ? "마이크 없이 단추로 불어요." : item.soup ? <><Less mg={leftMg(item.sodiumMg, item.share, 0.5)} guess={item.guess} before="국물을 절반 남기면" /><span className="sr">{item.swap?.first}</span></> : item.swap?.first)}</p>
               {item.soup ? (
                 <>
                   <div className="acts">
                     <button type="button" className="main spoon" onPointerDown={press} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) take(SPOON_ML, false); }} aria-describedby="spoon-note"><i className="ladle" aria-hidden="true" />한 숟갈</button>
+                    <button type="button" className="main" onClick={bite} aria-describedby="bite-note"><i className={rice ? "ladle" : "sticks"} aria-hidden="true" />{rice ? "밥 먹기" : "면 먹기"}</button>
                     <button type="button" className="main" onClick={blow} aria-describedby="mic-note"><span className="breath" aria-hidden="true"><i /><i /><i /></span>{blowing === "on" || blowing === "button" ? "눌러서 후" : "후 불기"}</button>
                     <button type="button" className="main" onClick={hold}><span className="rock" aria-hidden="true" />그릇 들기</button>
                   </div>
+                  {bites > 0 && <svg key={`b${bites}`} className="bite" viewBox="0 0 100 120" aria-hidden="true">
+                    {rice ? <>
+                      <path d="M62 66 L96 8" stroke="#d9dcd3" strokeWidth="9" strokeLinecap="round" />
+                      <ellipse cx="46" cy="82" rx="30" ry="22" fill="#eff1ea" stroke="#d9dcd3" strokeWidth="5" />
+                      {[[34,74],[46,68],[58,74],[40,82],[52,80],[63,84],[31,86],[47,90]].map(([x, y]) => <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="8" ry="5" fill="#fff4dc" />)}
+                    </> : <>
+                      {[0, 9, 18, 27].map((d) => <path key={d} d={`M${26 + d} 46 q-9 12 0 24 t0 24 t0 ${14 + (d % 2) * 8}`} fill="none" stroke="#f2bd5c" strokeWidth="5" strokeLinecap="round" />)}
+                      <path d="M18 50 L96 6 M22 40 L98 22" stroke="#8a5a32" strokeWidth="5" strokeLinecap="round" />
+                    </>}
+                  </svg>}
+                  <span className="sr" id="bite-note">{rice ? "누르면 밥 한 술을 떠먹어요." : "누르면 면 한 젓가락을 건져 먹어요."}</span>
                   {sipped.n > 0 && <i key={sipped.n} className={sipped.gulp ? "scoop gulp" : "scoop"} aria-hidden="true" />}
                   <span className="sr" id="spoon-note">누르면 국물 한 숟갈, 길게 누르면 들이켜요.</span>
                   <span className="sr" id="mic-note">마이크는 불기를 알아채는 데만 써요. 녹음하거나 보내지 않아요.</span>

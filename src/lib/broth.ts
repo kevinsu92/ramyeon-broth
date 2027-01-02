@@ -49,6 +49,11 @@ export const BROTH_ML = 500, SPOON_ML = 10;
 /** 국물 ml 를 마셨을 때의 나트륨(mg). 국물 몫을 물 전체에 고르게 녹은 것으로 어림한다 */
 export const sipMg = (sodiumMg: number, share: number, ml: number, broth = BROTH_ML) => Math.round((sodiumMg * share * Math.min(ml, broth)) / broth);
 
+/** 면이나 밥을 다 먹는 데 드는 젓가락, 숟갈 수의 어림 */
+export const NOODLE_BITES = 8, RICE_BITES = 10;
+/** 건더기를 bites 번 먹었을 때의 나트륨(mg). 국물 몫이 아닌 나머지를 나눠 먹는 것으로 어림한다 */
+export const biteMg = (sodiumMg: number, share: number, bites: number, all: number) => Math.round((sodiumMg * (1 - share) * Math.min(bites, all)) / all);
+
 /** 두고 간 나트륨을 소금으로 치면(g, 소수 한 자리) */
 export const saltG = (mg: number) => Math.round((mg * 2.54) / 100) / 10;
 
